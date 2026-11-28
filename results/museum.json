@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 19,
+   "name": "mar.lon1124",
+   "track": "Turkey Trot Motor Speedway",
+   "date": "Nov 26, 2026",
+   "cars": 27578,
+   "img": "museum/day19.jpg"
+  },
+  {
    "day": 18,
    "name": "declan29736",
    "track": "The FitnessGram Pacer Test Is A Multistage Aerobic Capacity Test That Gets Harder Motor Speedway",
