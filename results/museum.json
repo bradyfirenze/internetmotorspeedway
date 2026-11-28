@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 20,
+   "name": "c4meronlewis",
+   "track": "Honky Tonk Badonka Donk Motor Speedway",
+   "date": "Nov 28, 2026",
+   "cars": 27675,
+   "img": "museum/day20.jpg"
+  },
+  {
    "day": 19,
    "name": "mar.lon1124",
    "track": "Turkey Trot Motor Speedway",
