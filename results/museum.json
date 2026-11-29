@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 21,
+   "name": "za3tar481",
+   "track": "Dolly Parton Motor Speedway",
+   "date": "Nov 29, 2026",
+   "cars": 27716,
+   "img": "museum/day21.jpg"
+  },
+  {
    "day": 20,
    "name": "c4meronlewis",
    "track": "Honky Tonk Badonka Donk Motor Speedway",
