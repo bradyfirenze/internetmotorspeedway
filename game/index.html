@@ -467,6 +467,36 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
 .htop .k { flex: 0 1 30%; min-width: 0; } .htop .cmet { flex: 2 1 0; } .htop .cpills { flex: none; }
 @media (max-width: 760px) { .htop .k { flex-basis: 24%; font-size: 9px; } .htop .cmet .r { font-size: 10px; gap: 4px; } .htop .cmet div { padding: 3px 6px; } .hbot .linkbtn { font-size: 11px; } .hbot #cGo { flex-basis: 250px; } }
 @media (min-height: 600px) { #sCareer .hmain p { font-size: 21px; max-width: 720px; } #sCareer .hmain p.hnext { font-size: 15px; } .hmain h2 { font-size: 58px; } .cstand div { font-size: 15px; padding: 7px 8px; } .hline b { font-size: 21px; } .hline span { padding: 8px 6px; } .htop .cmet .r { font-size: 13px; } .ccrew { font-size: 13px; } }
+
+/* DRAFT Nov 27: earn your own car bar, weekly prize lap board */
+.gside .banner.earn { display: flex; align-items: center; gap: 8px; background: #2a2206; color: #ffcc18; border-color: rgba(255,204,24,.45); }
+.banner.earn span { flex: none; } .banner.earn i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; display: block; } .banner.earn u { display: block; height: 100%; width: 0; background: #ffcc18; border-radius: 3px; }
+.wrows { list-style: none; margin: 0 0 6px; padding: 0; max-height: 96px; overflow-y: auto; } .wrows li { display: flex; gap: 8px; font: 700 13px var(--body); padding: 3px 2px; border-bottom: 1px solid var(--line); } .wrows li i { font-style: normal; color: var(--muted); width: 18px; } .wrows li b { flex: 1; overflow: hidden; text-overflow: ellipsis; } .wrows li.me { color: var(--yel); }
+#sWeekly .check { padding: 7px 11px; }
+
+/* DRAFT Nov 27: earned ride celebration */
+.screen.rw { justify-content: space-between; align-items: center; pointer-events: auto; z-index: 6; background: radial-gradient(ellipse at 50% 58%, rgba(5,6,10,0) 26%, rgba(5,6,10,.88) 78%); text-align: center; }
+#rwFx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rwtop { position: relative; margin-top: 2px; } .rwtop i { display: block; font: 700 12px var(--body); letter-spacing: .22em; text-transform: uppercase; color: #6ff3ff; font-style: normal; }
+.rwtop b { display: block; font: 400 22px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--fg); }
+.rwtop h2 { margin: 0; font: 400 54px/1 var(--display); text-transform: uppercase; color: var(--yel); text-shadow: 0 0 26px rgba(255,204,24,.75), 0 4px 0 #7a5a00; }
+.rwbot { position: relative; width: 100%; max-width: 420px; } .rwbot p { margin: 0 0 7px; font: 700 13px var(--body); color: var(--fg); text-shadow: 0 2px 8px #000; }
+.rwpick { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 640px; } .rwpick button { font-size: 13px; padding: 9px 4px; background: #0b0d11; color: var(--yel); border: 1px solid rgba(255,204,24,.5); }
+.rw.go .rwtop i { animation: rwIn .5s both; } .rw.go .rwtop b { animation: rwIn .5s .25s both; } .rw.go .rwtop h2 { animation: rwPop .7s .55s both, rwGlow 1.6s 1.3s infinite alternate; } .rw.go .rwbot { animation: rwIn .5s 1.2s both; }
+@keyframes rwIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes rwPop { 0% { opacity: 0; transform: scale(3); } 60% { opacity: 1; transform: scale(.9); } 80% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes rwGlow { from { text-shadow: 0 0 18px rgba(255,204,24,.5), 0 4px 0 #7a5a00; } to { text-shadow: 0 0 42px rgba(255,204,24,1), 0 4px 0 #7a5a00; } }
+.rwon #sGarage { visibility: hidden; }
+
+/* DRAFT Nov 28: the reveal clip overlay */
+#cine { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+#cine .bar { position: absolute; left: 0; right: 0; height: 12%; background: #000; } #cine .bar.t { top: 0; } #cine .bar.b { bottom: 0; }
+#cineCap { position: absolute; left: 0; right: 0; bottom: 14.5%; text-align: center; font: 700 13px var(--body); letter-spacing: .34em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px #000; }
+#cineT { position: absolute; left: 0; right: 0; top: 19%; margin: 0; text-align: center; font: 400 64px/1 var(--display); text-transform: uppercase; color: var(--yel); text-shadow: 0 0 30px rgba(255,204,24,.9), 0 5px 0 #7a5a00; opacity: 0; }
+#cineF { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#cineSkip { pointer-events: auto; position: absolute; right: max(12px, var(--sr)); top: calc(12% + 8px); width: auto; font-size: 12px; padding: 6px 12px; background: rgba(0,0,0,.55); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.cineon .screen { visibility: hidden; }
+@keyframes cineFlash { from { opacity: .85; } to { opacity: 0; } } @keyframes cineOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.6); } }
 </style>
 <script type="importmap">{ "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -528,6 +558,7 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
   <div class="gside">
     <button class="tease" id="bDesert" hidden><img src="desert_preview.jpg" alt=""><span><i>NEW TRACK</i><b>Desert Track</b><small id="bDesertT">Tap to race it</small></span></button>
     <button class="banner" id="bBuild" hidden style="border-color:#ffcc18;color:#ffcc18">Your custom car is paid for &middot; Build it now</button>
+    <button class="banner earn" id="bEarn" hidden><span id="bEarnT"></span><i><u id="bEarnBar"></u></i></button>
     <button class="banner" id="bWeek"></button>
     <div id="load" aria-hidden="true"><i id="lbar"></i></div>
     <button class="big" id="bRace" disabled>Loading the track</button>
@@ -688,6 +719,37 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
 </div>
 
 <!-- 12a. race now (Brady, Nov 24): the race types live behind the Race now button. Pick a race, then a track, then drive. Weekly cup and prize races join this list later. -->
+<!-- DRAFT Nov 28: the reveal clip. Black bars, a caption, the name, a white flash on each cut, and Skip. -->
+<div id="cine" hidden><i class="bar t"></i><i class="bar b"></i><span id="cineCap"></span><h2 id="cineT"></h2><u id="cineF"></u><button id="cineSkip">Skip</button></div>
+
+<!-- DRAFT Nov 27: the moment you earn a ride. Sits over the garage so the new ride shows on the turntable. Not in the screens list on purpose. -->
+<div class="screen rw" id="sReward" hidden>
+  <canvas id="rwFx"></canvas>
+  <div class="rwtop"><i id="rwK">Season complete</i><b id="rwH">You earned</b><h2 id="rwName"></h2></div>
+  <div class="rwpick" id="rwPick" hidden></div>
+  <div class="rwbot"><p id="rwP"></p><button class="big" id="rwGo">Take it for a ride</button></div>
+</div>
+
+<!-- DRAFT Nov 27: the free Weekly Prize Lap -->
+<div class="screen mid" id="sWeekly" hidden>
+  <div class="box" style="max-width:640px">
+    <div class="k">Free to enter &middot; no purchase needed</div>
+    <h2>Weekly Prize Lap</h2>
+    <div class="stats">
+      <div class="stat"><span class="k">Prize</span><b id="wPrize">--</b></div>
+      <div class="stat"><span class="k">Ends in</span><b id="wEnds">--</b></div>
+      <div class="stat"><span class="k">Your best</span><b id="wMine">--</b></div>
+    </div>
+    <p class="small" style="margin:0 0 6px">Speedway Oval. Everyone drives the <b>same stock car</b>, so upgrades and Pit Crew make no difference. The fastest lap of the week (Monday to Sunday, Pacific time) wins. <span id="wRank"></span></p>
+    <ol class="wrows" id="wRows"></ol>
+    <p class="small" id="wLast" style="margin:0 0 6px"></p>
+    <button class="check" id="wAge"><i></i>I am 18 or older and I agree to the rules</button>
+    <p class="small" style="margin:0 0 8px"><a href="prize_rules.html" target="_blank" rel="noopener">Official rules</a></p>
+    <div class="msg" id="wMsg" role="status" style="min-height:0"></div>
+    <div class="two"><button id="wGo" disabled>Drive for the prize</button><button class="alt" data-close>Back</button></div>
+  </div>
+</div>
+
 <div class="screen mid" id="sMode" hidden>
   <div class="box" style="max-width:640px">
     <div class="k">Race now &middot; pick your race</div>
@@ -695,6 +757,7 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
       <button class="mcard" id="bRaceGo"><b>Race</b><small>3 laps against the field. Your time goes on the leaderboard.</small></button>
       <button class="mcard" id="bDrivers" disabled><b>Race real drivers</b><small>Line up against real followers and their best laps.</small></button>
       <button class="mcard" id="bPrac" disabled><b>Practice lap</b><small>Just you and the track. Learn the line.</small></button>
+      <button class="mcard" id="bWeekly" hidden style="border-color:#ffcc18"><b>Weekly Prize Lap</b><small id="bWeeklyS">Free to enter. The fastest lap this week wins.</small></button>
       <span id="bPrizeWrap"><button class="prize" id="bPrize" disabled>Prize race</button></span>
     </div>
     <button class="alt" data-close>Back</button>
@@ -871,7 +934,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mod = (a, n) => ((a % n) + n) % n;
 const lapDiff = a => mod(a + LEN / 2, LEN) - LEN / 2;          // shortest way around between two spots on the lap
 const V = (x, y, z) => new THREE.Vector3(x, z, -y);            // Blender (x, y, z) to three (x, z, -y)
-const screens = ["sGate", "sGarage", "sResult", "sBoard", "sPaint", "sFs", "sPit", "sWallet", "sPin", "sPrize", "sTracks", "sMode", "sAdmin", "sAsk", "sCars", "sLegend", "sNewCar", "sClaim", "sFind"];
+const screens = ["sGate", "sGarage", "sResult", "sBoard", "sPaint", "sFs", "sPit", "sWallet", "sPin", "sPrize", "sTracks", "sMode", "sAdmin", "sAsk", "sCars", "sLegend", "sNewCar", "sClaim", "sFind", "sWeekly"];
 let under = "sGarage";
 function show(id) { if (id === "sGarage") ev("garage", null, true); cur = id; for (const s of screens) $(s).hidden = s !== id; if (id === "sGarage" || id === "sResult") under = id; }
 
@@ -1038,7 +1101,7 @@ function buildMyCar() { if (myCar) scene.remove(myCar); myCar = raceCar(me); sce
 
 // ---------- the track as math
 // proj: where am I along the lap (s), how far from the centerline (d, + is toward the outside wall), which way the track points (th)
-function proj(x, y) { return (TRK === "desert" || TRK === "kart") ? desProj(x, y) : TRK === "banked" ? projBnk(x, y) : projOval(x, y); }
+function proj(x, y) { return (TRK === "desert" || TRK === "kart") ? desProj(x, y) : TRK === "banked" ? projBnk(x, y) : TRK === "jumps" ? projJmp(x, y) : projOval(x, y); }
 function projOval(x, y) {
   if (Math.abs(x) <= HX) return y < 0 ? { s: x + HX, d: -y - (HY + R), th: 0 } : { s: 2 * HX + 2 * ARC + 2 * HY + (HX - x), d: y - (HY + R), th: Math.PI };
   if (Math.abs(y) <= HY) return x > 0 ? { s: 2 * HX + ARC + (y + HY), d: x - (HX + R), th: Math.PI / 2 } : { s: 4 * HX + 3 * ARC + 2 * HY + (HY - y), d: -x - (HX + R), th: -Math.PI / 2 };
@@ -1050,7 +1113,7 @@ function projOval(x, y) {
   return { s: 4 * HX + 3 * ARC + 4 * HY + R * (a + Math.PI), d, th: a + Math.PI / 2 };
 }
 // the other way: a spot on the lap and an offset give x, y, heading and whether it is in a corner
-function spot(s, d) { return (TRK === "desert" || TRK === "kart") ? desSpot(s, d) : TRK === "banked" ? spotBnk(s, d) : spotOval(s, d); }
+function spot(s, d) { return (TRK === "desert" || TRK === "kart") ? desSpot(s, d) : TRK === "banked" ? spotBnk(s, d) : TRK === "jumps" ? spotJmp(s, d) : spotOval(s, d); }
 function spotOval(s, d) {
   s = mod(s, LEN); let a;
   if (s < 2 * HX) return { x: s - HX, y: -(HY + R) - d, th: 0, arc: false }; s -= 2 * HX;
@@ -1073,7 +1136,7 @@ function gridSlot(i) { const row = Math.floor(i / 3), col = i % 3; return { s: -
 function resetCar() {
   if (kind !== "practice") { const g = gridSlot(kind === "race" ? (CAREER.on ? bots.length : NB) : G.length), q = spot(S0 + g.s, g.d); car.x = q.x; car.y = q.y; prog = g.s; }
   else { const q0 = spot(S0 - 330, 0); car.x = q0.x; car.y = q0.y; prog = -330; }
-  car.h = spot(S0 + prog, 0).th; car.v = 0; car.wall = 0; car.g = 1; car.skid = 0; car.slip = 0; camH = 0; const p = proj(car.x, car.y); lastS = p.s; car.d = p.d; car.z = p.z || 0; car.pit = 0; car.gs = 0; car.rl = p.rl || 0; lapT = -1; lapDist = 0; rec = []; steer = 0; steerIn = 0; placeCar();
+  car.h = spot(S0 + prog, 0).th; car.v = 0; car.wall = 0; car.g = 1; car.skid = 0; car.slip = 0; camH = 0; const p = proj(car.x, car.y); lastS = p.s; car.d = p.d; car.z = p.z || 0; car.pit = 0; car.gs = 0; car.rl = p.rl || 0; car.air = false; car.ju = -1; lapT = -1; lapDist = 0; rec = []; steer = 0; steerIn = 0; placeCar();
 }
 function placeCar() { if (!myCar) return; if (mode === "menu") { myCar.position.copy(V(GAR.x, GAR.y, .14 + pitH)); myCar.rotation.y = menuA; return; } myCar.position.copy(V(car.x, car.y, .1 + (car.z || 0))); myCar.rotation.y = car.h + car.slip; myCar.rotation.z = car.pit || 0; myCar.rotation.order = "YZX"; myCar.rotation.x = car.rl || 0; }
 function stats() { if (CAREER.on) return kartStats(); return { vmax: UPG[0].vals[me.up.e], grip: UPG[1].vals[me.up.t], accel: UPG[2].vals[me.up.a] }; }
@@ -1096,8 +1159,8 @@ function step(dt) {
   const aLat = Math.abs(want) * v; let yaw = want, drag = 2 * Math.pow(Math.min(aLat / grip, 1), 2);
   car.skid = 0;
   if (v < 3) yaw *= v / 3;
-  car.h += yaw * dt;
-  const push = brkOn ? -46 : aBrk ? -FEEL.hb : gasOn ? ST.accel * (1 - Math.pow(v / ST.vmax, 2)) : -(3 + .0006 * v * v);     // brake, gas or coasting
+  if (!car.air) car.h += yaw * dt;
+  const push = car.air ? -1.5 : brkOn ? -46 : aBrk ? -FEEL.hb : gasOn ? ST.accel * (1 - Math.pow(v / ST.vmax, 2)) : -(3 + .0006 * v * v);     // brake, gas or coasting
   car.v = Math.max(0, v + (push - drag - (car.gs || 0)) * dt);
   car.x += Math.cos(car.h) * car.v * dt; car.y += Math.sin(car.h) * car.v * dt;
   let p = proj(car.x, car.y);
@@ -1119,7 +1182,7 @@ function step(dt) {
       p = proj(car.x, car.y);
     }
   }
-  car.d = p.d; car.z = p.z || 0; car.rl = p.rl || 0; { const up = (p.sl || 0) * Math.cos(car.h - p.th); car.pit = Math.atan(up); car.gs = 20 * up; }
+  car.d = p.d; car.z = p.z || 0; car.rl = p.rl || 0; { const up = (p.sl || 0) * Math.cos(car.h - p.th); car.pit = Math.atan(up); car.gs = 20 * up; } if (TRK === "jumps") jmpPhys(p, dt); else car.air = false;
   // lap timing: count distance forward along the track, a lap only counts with a full trip around
   let ds = p.s - lastS; if (ds > LEN / 2) ds -= LEN; if (ds < -LEN / 2) ds += LEN;
   const before = mod(lastS - S0, LEN), after = mod(p.s - S0, LEN);
@@ -1132,7 +1195,7 @@ function step(dt) {
   }
 }
 function lapDone(t) {
-  const ms = Math.round(t * 1000); laps++; raceLaps.push({ t: ms, g: rec.slice() }); lastLap = ms; $("hLast").textContent = fmt(ms);
+  const ms = Math.round(t * 1000); laps++; raceLaps.push({ t: ms, g: rec.slice() }); if (wkRun) wkLap(ms, rec.slice()); lastLap = ms; $("hLast").textContent = fmt(ms);
   if (CAREER.on) carLap(ms);
   const prev = best(), isBest = !prev || ms < prev;
   if (!runBest || ms < runBest) runBest = ms;
@@ -1184,7 +1247,7 @@ function botStep(dt) {
 
 function startRun(k) {
   ev("run_start", { d: (CAREER.on ? "career" : SEA.run ? "season" : k) + " " + TRK });
-  kind = k; ST = stats(); runBest = 0; lastLap = 0; laps = 0; runTotal = 0; raceLaps = []; raceT = 0; acc = 0; finished = false; place = 0; gasOn = brkOn = 0; touchId = null;
+  kind = k; wkRun = false; earnB0 = best(); ST = stats(); runBest = 0; lastLap = 0; laps = 0; runTotal = 0; raceLaps = []; raceT = 0; acc = 0; finished = false; place = 0; gasOn = brkOn = 0; touchId = null;
   if (kind === "race") { makeBots(); resetBots(); ghost = null; }
   else { for (const b of bots) b.mesh.visible = false; try { ghost = kind === "ghosts" ? null : JSON.parse(store.get("ghost:" + TK() + me.name) || "null"); } catch (e) { ghost = null; } }
   if (kind !== "ghosts") for (const g of G) g.mesh.visible = false;
@@ -1353,6 +1416,7 @@ function frame(now) {
     camera.position.copy(V(car.x - Math.cos(camH) * back, car.y - Math.sin(camH) * back + sh, 4.4 + (car.z || 0) - Math.tan(car.pit || 0) * back * .5));
     camera.lookAt(V(car.x + Math.cos(camH) * 14, car.y + Math.sin(camH) * 14, 1.5 + (car.z || 0) + Math.tan(car.pit || 0) * 9)); if (car.rl) camera.rotateZ(car.rl * -.45); carTop();
   }
+  if (cine) cineFrame(dt);
   camera.updateProjectionMatrix();
   renderer.render(scene, camera);
 }
@@ -1470,17 +1534,20 @@ async function refreshSV() { if (!LIVE || !me || performance.now() - svAt < 1500
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { svAt = 0; refreshSV(); } });     // back from Ko-fi: check for Pit Crew right away
 async function countRace() {      // a finished race. Pit Crew: every few races is an earned upgrade.
   const tot = raceLaps.slice(0, RACE_LAPS).reduce((a, l) => a + l.t, 0); let rt = "Race time " + fmt(tot) + ".";      // Brady, Nov 22: every finished race goes on the race leaderboard for its track
-  if (LIVE) { const t0 = SV.tok, body = { a: "race", slot, laps: raceLaps.slice(0, RACE_LAPS) }; if (TRK !== "oval") body.k = TRK; let d = null;
+  const p0 = earnOn() ? carPts() : -1; earnLocal();
+  if (LIVE) { const t0 = SV.tok, body = { a: "race", slot, laps: raceLaps.slice(0, RACE_LAPS), place: place || 0, nb: earnNB() ? 1 : 0 }; if (TRK !== "oval") body.k = TRK; let d = null;
     try { d = await srv(body); } catch (e) { await new Promise(r => setTimeout(r, 2500)); try { d = await srv(body); if (!d.ok && d.why === "too soon") { await loadSV(); syncSV(); d = { ok: true }; } } catch (e2) {} }      // one more try if the server didn't answer. "Too soon" on the second try means the first one landed.
     if (d && d.ok && d.race && d.race.rank) { store.set("race:" + TK() + me.name, d.race.best); store.set("rrank:" + TK() + me.name, d.race.rank); }      // the garage chip shows your best race and race rank
     else if (d && d.ok) { const k = "race:" + TK() + me.name, b = +store.get(k) || 0; if (!b || tot < b) store.set(k, tot); delete rmDone[TK() + me.name];      // Brady, Nov 25: when the server sends no rank, the garage said "None yet" forever. Keep the best on this phone, and look the board up again next time in the garage.
       if (d.race) rt = "Race time " + fmt(tot) + (!b || tot < b ? ". Your best race yet." : ". Your best is " + fmt(b) + "."); }
     if (d && d.ok && d.race && d.race.rank) rt = "Race time " + fmt(d.race.t) + " · #" + d.race.rank + " of " + d.race.total + " on the race leaderboard" + (d.race.isBest ? ", your best race yet." : ". Your best is " + fmt(d.race.best) + ".");
+    if (d && d.ok) rt += earnLine(p0);
     if (!member()) return d && d.ok ? rt : "";
     if (!d) return "!This race didn't count: the server didn't answer. Check your signal.";
     if (!d.ok) return "!This race didn't count" + (d.why === "too soon" ? ": it came too soon after your last one." : d.why === "check" ? ": the server couldn't confirm your laps." : d.why === "follow" ? ": follow @internetmotorspeedway first." : ". Try the next one.");
     return rt + " " + (SV.tok > t0 ? "Pit Crew: you earned a free upgrade. Pick it up in the pit lane." : "Pit Crew: " + SV.rc + " of " + MONEY.earnRaces + " races to your next free upgrade."); }
   { const k = "race:" + TK() + me.name, b = +store.get(k) || 0; if (!b || tot < b) { store.set(k, tot); rt += " Your best race yet."; } }
+  rt += earnLine(p0);
   if (!member()) return rt; let r = raced() + 1, t = earned(); if (r >= MONEY.earnRaces) { r = 0; t++; } store.set("rc:" + me.name, r); store.set("tok:" + me.name, t);
   return rt + " " + (r === 0 ? "Pit Crew: you earned a free upgrade. Pick it up in the pit lane." : "Pit Crew: " + r + " of " + MONEY.earnRaces + " races to your next free upgrade."); }
 // the garage chip is about the 3 lap race too (Brady, Nov 23): fetch this driver's place on the race board once per track
@@ -1522,9 +1589,9 @@ const dailySlot = () => { const d = LIVE ? SV.daily : +store.get("daily:" + me.n
 const LEGENDS = ["monster", "bus", "f1", "jet", "dragon", "prop", "mower", "shopcart", "wheelbarrow", "skateboard", "golfcart", "wheelchair"];
 const COMP = { danggkazz: 1 };      // Brady, Nov 26: these drivers get every Legend ride free. A look only: Pit Crew itself comes from the server.
 const comp = () => !!me && COMP[me.name] === 1;
-const ownedShapes = () => admin() ? Object.keys(BODY_SCALE).filter(k => k !== "balloon") : [...new Set([ORIG.shape].concat(ORIG.shapes || [], comp() ? LEGENDS : []).filter(k => k && BODY_SCALE[k]))];
+const ownedShapes = () => admin() ? Object.keys(BODY_SCALE).filter(k => k !== "balloon") : [...new Set([ORIG.shape].concat(ORIG.shapes || [], comp() ? LEGENDS : [], wonRides()).filter(k => k && BODY_SCALE[k]))];
 const RIDE_SHORT = { monster: "Monster", bus: "Bus", f1: "F1", jet: "Jet", prop: "Prop plane", mower: "Mower", shopcart: "Cart", golfcart: "Golf cart", wheelchair: "Wheelchair" };      // short names so the ride links fit one line on a phone
-const ridePick = () => comp() || (!member() && (ORIG.shapes || []).length > 0);      // bought several rides (cars.json "kinds") and not Pit Crew: pick one in My cars (Brady, Nov 24). Kept on this phone, a look only.
+const ridePick = () => comp() || wonRides().length > 0 || (!member() && (ORIG.shapes || []).length > 0);      // bought several rides (cars.json "kinds") and not Pit Crew: pick one in My cars (Brady, Nov 24). Kept on this phone, a look only.
 function slotShape(i) { if (!i && me && ridePick()) { const r = store.get("ride:" + me.name); if (r === "normal") return null; if (r && ownedShapes().includes(r)) return r; } const c = CARS[i], s = c && c.shape; if (s === "") return null; if (typeof s === "string" && ownedShapes().includes(s)) return s; return i ? null : ORIG.shape || null; }
 function applyCar() { const c = CARS[slot]; me.body = c.body; me.roof = c.roof; me.num = c.num || ""; me.up = c.up; me.shape = slotShape(slot); me.pro = slot === 0 && ORIG.pro; me.look = ORIG.look || null; me.lookHex = ORIG.lookHex || "";      // a cars.json look shows on whichever car wears its paint
   if (admin() && store.get("adm:" + me.name) === "pro" && !me.shape) me.pro = true; me.kind = slot ? "Car " + (slot + 1) + " of " + SLOTS : c.kind; saveCars(); }
@@ -1611,9 +1678,9 @@ function paintMoney() {
   { const t = $("bDesert"), on = desertOn(); t.hidden = !on;      // the desert preview card: shows everyone the new track, and is the way in for members
     if (on) $("bDesertT").textContent = TRK === "desert" ? "You're on the " + DES_NAME + " ✓" : member() ? "Tap to race it" : "Pit Crew track · tap to unlock"; }
   const w = $("bWeek"); w.textContent = member() ? "Pit Crew · race to earn upgrades" : ""; w.hidden = !member() || desertOn();      // the banner is for members only now: the Join Pit Crew button is the one ask in the garage
-  for (const [id, on] of [["bPrize", MONEY.prizeOn && !LITE], ["bWallet", MONEY.packsOn && !LITE], ["bCars", !LITE], ["bCrew", !LITE]]) { $(id).hidden = !on; if (!on && id !== "bPrize") $(id).parentNode.style.gridTemplateColumns = id === "bCars" ? "1fr 1fr" : "1fr"; } $("bPrizeWrap").hidden = $("bPrize").hidden; storyBtn();
+  for (const [id, on] of [["bPrize", MONEY.prizeOn && !LITE], ["bWallet", MONEY.packsOn && !LITE], ["bCars", !LITE], ["bCrew", !LITE]]) { $(id).hidden = !on; if (!on && id !== "bPrize") $(id).parentNode.style.gridTemplateColumns = id === "bCars" ? "1fr 1fr" : "1fr"; } $("bPrizeWrap").hidden = $("bPrize").hidden; storyBtn(); earnPaint(); weeklyBtn(); rewardCheck();
   if (LITE) { $("bCrew").parentNode.hidden = true; w.hidden = true; $("bTracks").hidden = true; $("bTracks").nextSibling.textContent = ""; $("pWal").hidden = true; $("pEarn").hidden = true; }
-  $("bTracks").textContent = "Track: " + (TRK === "desert" ? DES_NAME : TRK === "banked" ? BNK_NAME : night ? "Night Oval" : "Speedway Oval");
+  $("bTracks").textContent = "Track: " + (TRK === "desert" ? DES_NAME : TRK === "banked" ? BNK_NAME : TRK === "jumps" ? JMP_NAME : night ? "Night Oval" : "Speedway Oval");
 }
 function rebuildCar(upNow) { if (myCar) scene.remove(myCar); myCar = raceCar({ ...me, up: upNow || me.up }); scene.add(myCar); placeCar(); dressGarage(); }
 
@@ -1653,7 +1720,8 @@ function dressGarage(c) {      // your colors and number on the back wall
 }
 let garOn = null, trackScene = null;
 function garageLook(on) {      // garage lighting in the menus, the real sky on the track
-  if (on === garOn) return; garOn = on; garage.visible = on; if (trackScene) trackScene.visible = !on && TRK === "oval"; if (desG) desG.visible = !on && TRK === "desert"; if (bnkG) bnkG.visible = !on && TRK === "banked"; if (kG) kG.visible = !on && TRK === "kart"; scene.fog.near = !on && TRK === "desert" ? 420 : 900; scene.fog.far = !on && TRK === "desert" ? 2500 : 3200;
+  if (cine) on = false;      // the reveal clip plays out on the track
+  if (on === garOn) return; garOn = on; garage.visible = on; if (trackScene) trackScene.visible = !on && TRK === "oval"; if (desG) desG.visible = !on && TRK === "desert"; if (bnkG) bnkG.visible = !on && TRK === "banked"; if (jmpG) jmpG.visible = !on && TRK === "jumps"; if (kG) kG.visible = !on && TRK === "kart"; scene.fog.near = !on && TRK === "desert" ? 420 : 900; scene.fog.far = !on && TRK === "desert" ? 2500 : 3200;
   const k = on ? [0x0b0c10, 1.7, 1.3] : SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; scene.background.set(k[0]); scene.fog.color.set(k[0]); hemi.intensity = k[1]; sun.intensity = k[2];
 }
 // the three big bars across the top: where each upgrade stands, and a tap takes you to the pit lane
@@ -1683,7 +1751,7 @@ function crewCta(cs) { const b = $("bCrew"); if (member()) { b.className = "crew
   const t = cs.lapsed ? ["Rejoin the Pit Crew", "Your upgrades and cars are saved"] : CTAS[ctaV()];
   b.className = "crew cta"; b.innerHTML = "<b>" + t[0] + "</b><small>" + (cs.lapsed ? t[1] : CTA_PERKS) + "</small><em>" + (cs.lapsed || ctaV() !== "b" ? "" : t[1] + " · ") + "See the perks ›</em>"; if (!cs.lapsed) ev("cta_show", { d: ctaV() }, true); }
 // The name chip sits at the bottom beside Settings, at full length. It shows your best 3 lap race. If you have none on the track you last drove, it shows your best on another track and names it.
-const TRKN = { "": "Speedway Oval", "desert:": DES_NAME, "banked:": "Banked Oval" };
+const TRKN = { "": "Speedway Oval", "desert:": DES_NAME, "banked:": "Banked Oval", "jumps:": "Jump Oval" };
 function gChip() { const el = $("gTrk"); let k = TK(), t = +store.get("race:" + k + me.name) || 0;
   if (!t) for (const o of ["", "banked:", "desert:"]) { const x = +store.get("race:" + o + me.name) || 0; if (x && (!t || x < t)) { t = x; k = o; } }
   const rk = +store.get("rrank:" + k + me.name) || 0; $("gBest").textContent = t ? fmt(t) : "None yet"; $("gRank").textContent = rk ? "P" + rk : "--";
@@ -1849,9 +1917,9 @@ function trailTick() {      // glow trail: a ribbon of light behind a Car PRO wh
 
 // ---------- car bodies: monster truck, school bus, F1 car, fighter jet, dragon, and the 7 Legend rides. Same shapes as the daily videos (blender/tier_models.py),
 // built from a few boxes so they are light. Looks only: every body drives exactly the same and takes up the same room on the track.
-const BODY_SCALE = { monster: 1.15, bus: 1.0, f1: 1.25, jet: .42, dragon: .78, balloon: 1.3, prop: .72, mower: 1.0, shopcart: .95, wheelbarrow: .9, skateboard: .85, golfcart: .95, wheelchair: 1.3, policebox: .8, floathead: .85, carrier: 1.4 };      // carrier 1.4: Brady picked the bigger ship in the Custom Cars chat, Nov 23
-const BODY_NAME = { monster: "Monster truck", bus: "School bus", f1: "F1 car", jet: "Fighter jet", dragon: "Dragon", prop: "Stunt prop plane", mower: "Riding mower", shopcart: "Shopping cart", wheelbarrow: "Wheelbarrow", skateboard: "Skateboard", golfcart: "Golf cart", wheelchair: "Sport wheelchair", policebox: "Police box", floathead: "Floating head", carrier: "Aircraft carrier" };
-const TAG_Y = { monster: 4.6, bus: 3.9, f1: 2.6, jet: 13, balloon: 5.6, dragon: 5.4, prop: 4.0, mower: 3.7, shopcart: 4.3, wheelbarrow: 3.1, skateboard: 2.5, golfcart: 4.6, wheelchair: 4.0, policebox: 5.3, floathead: 4.6, carrier: 3.9 };      // balloon is kept for old entries, but it is not sold: Brady swapped it for the fighter jet (Nov 15)
+const BODY_SCALE = { monster: 1.15, bus: 1.0, f1: 1.25, jet: .42, dragon: .78, balloon: 1.3, prop: .72, mower: 1.0, shopcart: .95, wheelbarrow: .9, skateboard: .85, golfcart: .95, wheelchair: 1.3, policebox: .8, floathead: .85, carrier: 1.4, motorcycle: 1.35 };      // carrier 1.4: Brady picked the bigger ship in the Custom Cars chat, Nov 23
+const BODY_NAME = { monster: "Monster truck", bus: "School bus", f1: "F1 car", jet: "Fighter jet", dragon: "Dragon", prop: "Stunt prop plane", mower: "Riding mower", shopcart: "Shopping cart", wheelbarrow: "Wheelbarrow", skateboard: "Skateboard", golfcart: "Golf cart", wheelchair: "Sport wheelchair", policebox: "Police box", floathead: "Floating head", carrier: "Aircraft carrier", motorcycle: "Motorcycle" };
+const TAG_Y = { monster: 4.6, bus: 3.9, f1: 2.6, jet: 13, balloon: 5.6, dragon: 5.4, prop: 4.0, mower: 3.7, shopcart: 4.3, wheelbarrow: 3.1, skateboard: 2.5, golfcart: 4.6, wheelchair: 4.0, policebox: 5.3, floathead: 4.6, carrier: 3.9, motorcycle: 3.6 };      // balloon is kept for old entries, but it is not sold: Brady swapped it for the fighter jet (Nov 15)
 function bodyCar(c) {
   const g = new THREE.Group(), kind = c.shape, c1 = new THREE.Color(c.body), c2 = c.roof ? new THREE.Color(c.roof) : c1.clone().multiplyScalar(.7);
   const std = (col, r = .4, m = .1) => new THREE.MeshStandardMaterial({ color: col, roughness: r, metalness: m }), lit = col => new THREE.MeshBasicMaterial({ color: col });
@@ -1937,6 +2005,20 @@ function bodyCar(c) {
     for (const [x, y, a] of [[.5, -.15, 0], [-1.6, .25, .16], [-2.3, .55, .16], [2.55, .35, 0]]) { const j = new THREE.Group(); j.position.copy(V(x, y, 1.22)); j.rotation.y = a; g.add(j);
       box(0, 0, .06, .55, .1, .1, Rf, j); box(-.05, 0, .06, .22, .48, .03, Rf, j); box(-.22, 0, .14, .12, .03, .14, Rf, j); }
     for (const sd of [1, -1]) numAt(-.45, -.66 + sd * .235, 1.82, .5, 0, sd > 0 ? Math.PI : 0); numAt(3.0, 0, 1.215, .7, -Math.PI / 2, -Math.PI / 2, new THREE.Color(0x222222));
+  } else if (kind === "motorcycle") {      // DRAFT Nov 27 (Brady: "create a motorcycle for in-game"). A plain sport bike with a rider, our own shape, no brand. c1 = bike, c2 = the rider's suit and helmet.
+    wheel(1.35, 0, .52, .3); wheel(-1.35, 0, .52, .34);
+    for (const sy of [1, -1]) { tilt(box(1.12, sy * .2, 1.0, .09, .07, 1.15, RIM), .42); box(-.75, sy * .2, .6, 1.3, .07, .1, K); }      // fork legs, swing arm
+    box(.05, 0, .7, 1.25, .5, .55, K); box(.1, 0, .62, .9, .58, .3, RIM);                                                               // engine
+    tilt(box(-.55, .3, .5, 1.5, .14, .14, RIM), -.12);                                                                                   // exhaust
+    box(.35, 0, 1.22, 1.15, .52, .42, P); tilt(box(1.0, 0, 1.3, .7, .5, .5, P), -.5); box(1.32, 0, 1.2, .08, .3, .2, LIT);               // tank, nose fairing, headlight
+    tilt(box(1.2, 0, 1.62, .06, .42, .34, GL), -.5);                                                                                     // windscreen
+    for (const sy of [1, -1]) box(.5, sy * .29, .8, 1.3, .05, .5, P);                                                                    // side fairings
+    box(-.55, 0, 1.14, 1.0, .42, .14, K); tilt(box(-1.2, 0, 1.3, .7, .36, .2, P), .3); box(-1.56, 0, 1.36, .06, .26, .1, RED);            // seat, tail, tail light
+    box(1.33, 0, 1.06, .5, .26, .05, P); box(-1.35, 0, 1.1, .7, .32, .04, K);                                                            // fenders
+    box(.98, 0, 1.56, .08, 1.0, .07, K);                                                                                                 // handlebar
+    tilt(box(-.15, 0, 1.68, 1.05, .5, .42, Rf), -.62); { const hd = new THREE.Mesh(new THREE.SphereGeometry(.3, 12, 10), Rf); hd.position.copy(V(.58, 0, 2.08)); g.add(hd); box(.8, 0, 2.08, .1, .36, .16, GL); }      // rider leaning forward, helmet and visor
+    for (const sy of [1, -1]) { tilt(box(.6, sy * .36, 1.72, .8, .13, .13, Rf), .3); tilt(box(-.3, sy * .3, 1.12, .75, .16, .18, Rf), .5); box(-.1, sy * .32, .68, .16, .16, .5, Rf); box(-.02, sy * .32, .46, .34, .15, .12, K); }      // arms, thighs, shins, boots
+    numSides(.5, .325, .82, .42);
   } else if (kind === "golfcart") {
     for (const x of [1.5, -1.4]) for (const sy of [1, -1]) wheel(x, sy * 1.05, .42, .36);
     box(0, 0, .7, 4.0, 1.9, .25, P); box(1.6, 0, 1.15, 1.0, 1.9, .8, P); box(2.05, 0, .95, .3, 1.8, .5, P); for (const sy of [1, -1]) box(2.21, sy * .6, 1.05, .04, .3, .15, LIT);
@@ -2143,7 +2225,7 @@ const lift = new THREE.Group(); { const ym = new THREE.MeshStandardMaterial({ co
 lift.visible = false; scene.add(lift);
 
 // ---------- tracks: the member track of the week
-const SKY = { day: [0x86b9ea, 1.6, 1.9], night: [0x060a16, .5, .35], desert: [0xdcc7a2, 1.75, 2.0], banked: [0x4a4a86, 1.25, 1.15], kart: [0x9fd0f0, 1.75, 1.9] };
+const SKY = { day: [0x86b9ea, 1.6, 1.9], night: [0x060a16, .5, .35], desert: [0xdcc7a2, 1.75, 2.0], banked: [0x4a4a86, 1.25, 1.15], jumps: [0x8fc4f0, 1.7, 1.9], kart: [0x9fd0f0, 1.75, 1.9] };
 function setNight(on) { night = !!on; const k = SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; garOn = null; paintMoney(); }
 // track picker (Brady, Nov 18): one track at a time with a real picture of it. Swipe or tap the arrows to see the next one.
 function trackCards() { const lock = member() ? "" : " 🔒", L = [      // Brady, Nov 21: the Speedway Oval and Banked Oval are free for every follower. The Desert Track and Night Oval are the Pit Crew tracks
@@ -2151,6 +2233,7 @@ function trackCards() { const lock = member() ? "" : " 🔒", L = [      // Brad
     ["night", "night", "Night Oval", "The oval under the lights. Free for every follower.", night, ""]];      // Brady, Nov 26: the Night Oval is open to everyone
   if (desertOn()) L.push(["desert", "desert", DES_NAME, "Pit Crew track. Dirt, hills and sharp turns.", TRK === "desert", lock]);
   if (bankedOn()) L.push(["banked", "banked", BNK_NAME, (FULL && !DESERT_LIVE ? "TEST. " : "") + "Steep banked turns you can take almost flat out.", TRK === "banked", ""]);
+  if (jumpsOn()) L.push(["jumps", "jumps", JMP_NAME, "DRAFT. A launch ramp on each straight. Hit it fast and fly.", TRK === "jumps", ""]);
   return L; }
 function trackDots() { const el = $("tList"), n = el.children.length, i = clamp(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)), 0, n - 1); $("tK").textContent = "Pick a track · " + (i + 1) + " of " + n; $("tDots").innerHTML = Array.from({ length: n }, (_, j) => "<i" + (j === i ? " class='on'" : "") + "></i>").join(""); $("tPrev").disabled = i === 0; $("tNext").disabled = i === n - 1; return i; }
 let pickFor = null;      // Brady, Nov 22: Race, Practice and Race real drivers open the track picker, and picking a track starts the run. No track chip in the garage any more.
@@ -2164,7 +2247,7 @@ $("tPrev").onclick = () => { const el = $("tList"); el.scrollTo({ left: (trackDo
 $("tNext").onclick = () => { const el = $("tList"); el.scrollTo({ left: (trackDots() + 1) * el.clientWidth, behavior: "smooth" }); };
 $("tList").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.t === "desert" && !member()) return crewAsk("Race the " + DES_NAME + "?", "The dirt track is a Pit Crew track: hills, dips and sharp turns. " + MONEY.crew.price + ".", true, "desert_wide.jpg");
-  setTrack(b.dataset.t === "desert" || b.dataset.t === "banked" ? b.dataset.t : "oval"); setNight(b.dataset.t === "night");
+  setTrack(b.dataset.t === "desert" || b.dataset.t === "banked" || b.dataset.t === "jumps" ? b.dataset.t : "oval"); setNight(b.dataset.t === "night");
   if (pickFor === "ghosts" && TRK !== "oval") return note("Racing real drivers comes to this track once it has some lap times. Pick the Speedway Oval or the Night Oval.");
   if (pickFor) { const m = pickFor; pickFor = null; return m === "board" ? openBoard() : m === "ghosts" ? startGhosts("drivers") : startRun(m); }
   openTracks(); };
@@ -2271,6 +2354,7 @@ $("bPrize").onclick = openPrize;
 
 // ---------- after a race: results for driver races, and one upgrade question a session
 function moneyResult() {
+  if (wkRun) return wkResult();
   const gh = kind === "ghosts", n = G.length + 1;
   if ((gh || kind === "race") && finished) store.set("nr:" + me.name, String(racesDone() + 1));
   if ((gh || kind === "race") && finished) { const prize = gh && gKind === "prize"; countRace().then(t => { const bad = t[0] === "!"; if (bad) t = t.slice(1); if (t && !prize && cur === "sResult") { const m = $("rMsg"); m.className = bad ? "msg bad" : "msg good"; m.textContent = t; } paintMoney(); }); }
@@ -2437,9 +2521,9 @@ function desBuild() {
 }
 const OVAL = { LEN: LEN, S0: S0, LIM: LIM };
 function setTrack(t) {
-  t = t === "desert" || t === "banked" || t === "kart" ? t : "oval"; if (t === TRK) return; TRK = t;
+  t = t === "desert" || t === "banked" || t === "kart" || t === "jumps" ? t : "oval"; if (t === TRK) return; TRK = t;
   if (t === "desert" || t === "kart") { DES = t === "kart" ? KART : DESERT; if (t === "kart") kartBuild(); else desBuild(); LEN = DES.LEN; S0 = DES.s0; LIM = DES.W / 2 - 2.2; desHint = Math.round(DES.s0 / DES.ds); if (night) night = false; }
-  else { LEN = OVAL.LEN; S0 = OVAL.S0; LIM = OVAL.LIM; if (t === "banked") { bnkBuild(); if (night) night = false; } }
+  else { LEN = OVAL.LEN; S0 = OVAL.S0; LIM = OVAL.LIM; if (t === "banked") { bnkBuild(); if (night) night = false; } if (t === "jumps") { jmpBuild(); if (night) night = false; } }
   garOn = null; boardAt = 0; boardRows = null; if (me && myCar) { kind = "practice"; ghost = null; resetCar(); } paintMoney();
 }
 // what the desert can't do yet: it needs its own leaderboard on the server first (times stay on this phone until then)
@@ -2496,6 +2580,54 @@ function bnkBuild() {
     boxes(sc, new THREE.MeshLambertMaterial({ color: 0xffffff })); }
 }
 
+// ---------- JUMP OVAL (DRAFT Nov 27, Brady: "tracks that have jumps"). The same oval as math, with a launch ramp on each long straight.
+// Hit the ramp and the car really flies: no steering and no gas in the air, gravity brings it down. Faster in = further out. Built in code, no model file.
+// Draft only for now: the live server has no board for it yet (it needs a "jumps" track entry, added in the v18 server draft).
+const JMP = { L: 90, H: 4.5, g: 20, at: [HX + 60, 2 * HX + 2 * ARC + 2 * HY + 250] }, JMP_NAME = "Jump Oval";      // ramp length and height, gravity, where each ramp starts
+let jmpG = null;
+const jumpsOn = () => !LITE && !FULL && !LIVE;
+function jmpU(s) { s = mod(s, LEN_OVAL); for (const a of JMP.at) { const u = s - a; if (u >= 0 && u < 400) return u; } return -1; }      // how far past the start of a ramp, or -1
+const jmpZ = s => { const u = jmpU(s); return u >= 0 && u < JMP.L ? JMP.H * (u / JMP.L) * (u / JMP.L) : 0; };                          // the ground: a curved ramp, then a straight drop
+const jmpSl = s => { const u = jmpU(s); return u >= 0 && u < JMP.L ? 2 * JMP.H * u / (JMP.L * JMP.L) : 0; };
+const jmpArc = s => { const u = jmpU(s) - JMP.L; if (u < 0) return 0; const t = u / 112; return Math.max(0, JMP.H + .1 * 112 * t - JMP.g / 2 * t * t); };      // the path the other cars fly
+function projJmp(x, y) { const p = projOval(x, y); p.z = jmpZ(p.s); p.sl = jmpSl(p.s); return p; }
+function spotJmp(s, d) { const q = spotOval(s, d), u = jmpU(s); q.z = Math.max(jmpZ(s), jmpArc(s)); q.sl = u >= JMP.L ? (jmpArc(s + 1) - jmpArc(s - 1)) / 2 : jmpSl(s); return q; }
+// the player's car: follows the ramp, leaves the ground at the lip with the speed it has, and comes down under gravity
+function jmpPhys(p, dt) {
+  const u = jmpU(p.s), gz = p.z || 0;
+  if (!car.air && car.ju >= 0 && car.ju < JMP.L && u >= JMP.L && car.v > 15) { car.air = true; car.vz = 2 * JMP.H / JMP.L * car.v * Math.cos(car.h - p.th); car.za = JMP.H; }
+  car.ju = u;
+  if (car.air) { car.vz -= JMP.g * dt; car.za += car.vz * dt;
+    if (car.za <= gz) { car.air = false; car.v *= .96; if (navigator.vibrate && mode === "drive") try { navigator.vibrate(40); } catch (e) {} }
+    else { car.z = car.za; car.pit = Math.atan2(car.vz, Math.max(car.v, 20)) * .8; car.gs = 0; } }
+}
+function jmpBuild() {
+  if (jmpG) return; jmpG = new THREE.Group(); scene.add(jmpG);
+  const lam = (c, o) => new THREE.MeshLambertMaterial(Object.assign({ color: c, side: THREE.DoubleSide }, o || {})), M = 1040, H = W / 2;
+  const ribbon = (row, mat, from, to) => { const pos = [], idx = []; let k = 0;
+    for (let m = 0; m <= M; m++) { const s = m * LEN_OVAL / M; if (from != null && !(jmpU(s) >= from && jmpU(s) < to)) { if (k % 2) k++; continue; } for (const [d, z] of row(s)) { const q = spotOval(s, d), v = V(q.x, q.y, z); pos.push(v.x, v.y, v.z); } k++; }
+    const n = pos.length / 6; for (let m = 0; m + 1 < n; m++) { if (from != null) { const a0 = pos[m * 6], a1 = pos[m * 6 + 6], b0 = pos[m * 6 + 2], b1 = pos[m * 6 + 8]; if (Math.hypot(a1 - a0, b1 - b0) > 40) continue; } const a = m * 2, b = a + 1, c = a + 2, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setIndex(idx); ge.computeVertexNormals(); const me2 = new THREE.Mesh(ge, mat); jmpG.add(me2); return me2; };
+  { const g = new THREE.Mesh(new THREE.PlaneGeometry(5200, 4400), lam(0x2f5a34)); g.rotation.x = -Math.PI / 2; g.position.y = -.35; jmpG.add(g); }      // grass
+  ribbon(s => [[-H, 0], [H, 0]], lam(0x3b3d45));                                                       // flat asphalt all the way round
+  ribbon(s => [[-H, jmpZ(s) + .04], [H, jmpZ(s) + .04]], lam(0xe2572b), 0, JMP.L + 4);                // the two ramps, orange so you see them coming
+  for (const d of [-H * .55, 0, H * .55]) ribbon(s => [[d - 1.2, jmpZ(s) + .1], [d + 1.2, jmpZ(s) + .1]], lam(0xfff1c9), JMP.L * .35, JMP.L + 4);      // launch stripes
+  for (const sd of [-1, 1]) ribbon(s => [[sd * H, 0], [sd * H, jmpZ(s) + .04]], lam(0x7a2c14), 0, JMP.L + 4);                                          // ramp sides
+  ribbon(s => [[-H + 1.4, .05], [-H + 2.3, .05]], lam(0xf6c443)); ribbon(s => [[H - 2.3, .05], [H - 1.4, .05]], lam(0xf2f2ee));
+  ribbon(s => [[H + .6, -.2], [H + .6, 4.6]], lam(0xd9dbe0)); ribbon(s => [[-H - .6, -.2], [-H - .6, 2.4]], lam(0xc9ccd2));                            // walls
+  ribbon(s => [[H + .6, 4.6], [H + .6, 11]], new THREE.MeshBasicMaterial({ color: 0x9aa3b5, transparent: true, opacity: .18, side: THREE.DoubleSide }));
+  { const q = spotOval(S0, 0), cv = document.createElement("canvas"); cv.width = 32; cv.height = 512; const x = cv.getContext("2d");
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 32; j++) { x.fillStyle = (i + j) % 2 ? "#111" : "#f4f4f4"; x.fillRect(i * 16, j * 16, 16, 16); }
+    const line = new THREE.Mesh(new THREE.BoxGeometry(4, .1, W - 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); line.position.copy(V(q.x, q.y, .08)); jmpG.add(line); }
+  const boxes = (list, mat) => { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat, list.length), o = new THREE.Object3D(); list.forEach((p, i) => { o.position.copy(V(p[0], p[1], p[2])); o.rotation.set(0, p[6] || 0, 0); o.scale.set(p[3], p[5], p[4]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (p[7] != null) im.setColorAt(i, new THREE.Color(p[7])); }); jmpG.add(im); return im; };
+  { const st = [], seat = [0xe04b4b, 0xf2c230, 0xe8e8ea, 0xff8a1e, 0x3f7fe0]; let k = 0;      // grandstands down both straights
+    for (const sd of [-1, 1]) for (let t = 0; t < 7; t++) for (let b = -5; b < 5; b++) st.push([b * 78 + 39, sd * (HY + R + H + 26 + t * 7), 3 + t * 4.4, 74, 7, 6 + t * 8.8, 0, seat[(k++ + t) % 5]]);
+    boxes(st, new THREE.MeshLambertMaterial({ color: 0xffffff })); }
+  { const fl = [];      // flag poles and a marker arch at each ramp so the jump is easy to spot from far away
+    for (const a of JMP.at) for (const sd of [-1, 1]) { const q = spotOval(a + JMP.L, sd * (H + 5)); fl.push([q.x, q.y, 11, 1.2, 1.2, 22, 0, 0xe8e8ea], [q.x, q.y, 20, 1.4, 7, 4, q.th, 0xffcc18]); }
+    boxes(fl, new THREE.MeshLambertMaterial({ color: 0xffffff })); }
+}
+
 // ---------- CAREER, story mode (DRAFT Nov 17, Brady's idea): you start in a beat up rental kart and work your way up.
 // Chapter 1 = karts: story cards, two-answer choices that move three meters (Skill, Family, Team), a time trial and two races.
 // The meters change the kart a little: Skill = grip, Family = pull off the corners, Team = top speed. Progress is kept on this phone for now.
@@ -2512,6 +2644,9 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Race"], DAYN = ["Monday
 // a day with no card still has something on: a team day (small bonus) or a practice you can drive or simulate
 const DAYA = [["Team debrief", "The crew walks through last week over coffee. You leave with a clearer head.", { me: 2 }], ["Shop day", "The crew strips the kart down and cleans every part. You bring lunch.", { tm: 2 }], ["Practice"], ["Practice"], ["Sponsor day", "You shake hands and sign a few hats at the tire shop.", { fans: 2 }], ["Final practice"]];
 // the kart season: 5 races and then the Kart Cup in week 6 (Brady, Nov 20: a season has to be long enough to remember). Races are 5 laps with the pit stop after lap 3.
+// DRAFT (Brady, Nov 30: "Both"): harder story mode, test page only. Choices cost more mood, moods slip each week, crew and league cost more, rivals are quicker, a sour crew pits slower.
+const hardOn = () => !LITE && !FULL && !LIVE, HMOOD = ["me", "tm", "m", "o"];
+const hardFx = d => { if (!hardOn() || !d) return d; const r = Object.assign({}, d); for (const k of HMOOD) if (r[k]) r[k] = r[k] > 0 ? Math.max(1, Math.round(r[k] * .6)) : Math.round(r[k] * 1.4); return r; };
 const PRAC_MS = 34500, PIT_LAP = 3, PIT_BOT = 4.4, KWEEKS = 6, KLAPS = 5;
 // ---------- the car season (DRAFT Nov 21, Brady: karts are free, the real season is Pit Crew and has to be long).
 // Finish a kart season in the top 3 and a car team calls. Cars: 20 on the track, the big tracks in turn, 18 race weeks, the last one is the Speedway Cup.
@@ -2524,7 +2659,7 @@ const CPRAC = { oval: 37500, desert: 56000, banked: 30000 };      // practice la
 // the other 19 drivers, quickest first. The five kart rivals moved up too.
 const CRIV = ["Cole Maddox", "Jo Ramirez", "Dale Pruitt", "Nina Okafor", "Rex Halloran", "Marisol Vega", "Tuck Bailey", "Gus Lindqvist", "Anika Rao", "Buck Tanner", "Sienna Cho", "Hollis Grant", "Wes Calloway", "Teo Marchetti", "Ruby Kowalski", "Dex Arroyo", "Lorna Whitfield", "Mack Dupree", "Ivy Castellano"];
 const CAR_LIVE = true;      // Brady opened the Stock Car League to everyone on Nov 26. false = only the admin test accounts get the call to move up to cars. true = every driver who finishes top 3 in karts.
-const isCar = c => !!c && c.tier === "car", cPracMs = c => isCar(c) ? CPRAC[cTrk(c.wk)[0]] : PRAC_MS, cTitles = c => (c.champ || 0) + (c.cchamp || 0);
+const isCar = c => !!c && c.tier === "car", cPracMs = c => Math.round((isCar(c) ? CPRAC[cTrk(c.wk)[0]] : PRAC_MS) * (hardOn() ? .985 : 1) / 100) * 100, cTitles = c => (c.champ || 0) + (c.cchamp || 0);
 const goCrew = () => { ev("tap_crew"); location.href = MONEY.crew.url + "?u=" + encodeURIComponent(me.name); };
 const UPC = [2, 3, 4, 6], RACEPAY = [5, 4, 3, 1, 1, 1], TRIAL_MS = 33500, SIGN_PAY = 15;
 // story points: every race pays the whole field by place (double in the cup race), and each choice you make adds a couple more
@@ -2838,7 +2973,8 @@ const ONE = { nut: [{ m: -10 }, { o: -6 }], ptire: [{ m: -10 }, { o: -6 }], wed:
 // Brady, Nov 25: a choice is about ONE subject where it can be: one answer lifts them, the other lets them down. Credits ride along as the price or the pay.
 // Cards with no such subject stay an either-or between two good things (help the crew or help the kids).
 const SUBJ = ["me", "tm", "m", "o", "fans"];
-function cOne(k, w) { const A = k.a[1], B = k.b[1], e = k[w][1]; let b = null;
+const cOne = (k, w) => hardFx(cOne0(k, w));
+function cOne0(k, w) { const A = k.a[1], B = k.b[1], e = k[w][1]; let b = null;
   for (const s of SUBJ) if ((A[s] || 0) * (B[s] || 0) < 0 && (!b || Math.abs(A[s]) + Math.abs(B[s]) > Math.abs(A[b]) + Math.abs(B[b]))) b = s;
   if (b) { const r = {}; r[b] = e[b]; if (e.cr) r.cr = e.cr; return r; }
   const o = ONE[k.id]; if (o) return o[w === "a" ? 0 : 1];
@@ -2870,7 +3006,7 @@ function cUpPick() { const c = CAREER.c, P = PARTS(c), what = isCar(c) ? "car" :
   $("uList").innerHTML = P.map(([k, n, w]) => { const full = (c[k] || 0) >= pMax(c, k), v = pPct(c, k); return "<button class='ucard' data-p='" + k + "'" + (full ? " disabled" : "") + "><b>" + n + "</b><small>" + w + "</small>" + cPBar(c, k, !full) + "<em>" + (full ? "Maxed at " + v + "%" : v + "% → " + (v + PSTEP) + "%") + "</em><small>This " + what + " tops out at " + pSpec(c, k)[1] + "%</small></button>"; }).join(""); only("sUp"); }
 $("uList").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const c = CAREER.c; c[b.dataset.p] = (c[b.dataset.p] || 0) + 1; c.upp = 0; cSave(); carShow(); };
 // crew contracts: stars set the price. Every contract ends with the season.
-const CCOST = [0, 2, 4, 7, 11, 16], cPay = (c, sk) => CCOST[sk || 2] * cLg(c), KLEAGUE = 25, CSPON = 10, cLg = c => isCar(c) ? 2 : 1, ROOK = [["Sam", "Gil"], ["Pat", "Ines"], ["Lou", "Theo"]];
+const CCOST = [0, 2, 4, 7, 11, 16], cPay = (c, sk) => Math.round(CCOST[sk || 2] * cLg(c) * (hardOn() ? 1.5 : 1)), KLG = () => hardOn() ? 35 : 25, CSPON = 10, cLg = c => isCar(c) ? 2 : 1, ROOK = [["Sam", "Gil"], ["Pat", "Ines"], ["Lou", "Theo"]];
 // the front office: facilities, crew and morale are what credits buy
 const FAC = [["trn", "Simulator", "More grip in the corners"], ["shop", "Workshop", "Faster pit stops"], ["fz", "Fan zone", "More fans after every race"]];
 const fCost = (c, k) => UPC[c[k] || 0] || 0, bonusCost = c => isCar(c) ? 2 : 1;
@@ -3088,7 +3224,8 @@ function cRaceDone(p, tag, ord) { const c = CAREER.c, car = isCar(c), N = car ? 
     return cPanel({ kk: "Cup race", h: (p === 1 ? "You won the race" : "P" + p + of) + (tag || ""), p: txt + (won ? " And that does it. The points are yours. So is the " + cupName + "." : " The " + cupName + " goes to " + top + " this year. You finished P" + pos + " in the season."), d: Object.assign(d, { ptsAt: pts }), wk, sn, res: res0, tab, fn: () => won ? cChamp(sn, pts) : carShow() }); }
   if (!car && wk >= 3 && p <= 2 && !c.signed) { c.signed = 1; c.hire = 1; c.cr += SIGN_PAY; d.cr += SIGN_PAY; txt += " A man in a tire shop jacket is waiting by your trailer. He signs you on the spot: " + SIGN_PAY + " more credits. Now you can hire."; }
   else if (!car && wk >= 3 && !c.signed) txt += " A top 2 finish gets you the sponsor's phone call.";
-  c.wk++; c.day = 0; c.ev = null; cSave(); if (myCar && myCar.userData.lv !== cLevel()) carKart();
+  c.wk++; c.day = 0; c.ev = null; if (hardOn()) { c.me = clamp(c.me - 3, 0, 100); for (const m of c.crew) m.m = clamp(m.m - 3, 0, 100); }      // DRAFT: moods slip a little every week
+  cSave(); if (myCar && myCar.userData.lv !== cLevel()) carKart();
   cPanel({ h: (p === 1 ? "You won" : "P" + p + of) + (tag || ""), p: txt, d, wk, fn: carShow }); }
 // the off season (Brady, Nov 24): credits decide what comes next. Buy into the next league (it comes with that league's car) and extend the crew you want to keep.
 // The prices are set so a normal season does not pay for both the league and a strong crew.
@@ -3097,13 +3234,13 @@ function cOff() { const c = CAREER.c, l = c.ls || {}, car = isCar(c), open = !ca
   const P = PARTS(c), bars = t => P.map(([k, n]) => "<span><b>" + n + "<em>" + PSPEC[t][t === "car" && k === "kart" ? "car" : k][1] + "%</em></b><i class='pbar'><u style='width:" + PSPEC[t][t === "car" && k === "kart" ? "car" : k][1] + "%'></u></i></span>").join("");
   const next = "<h3>Next season</h3>" + (car ? "<p class='small'>Stock Car League, season " + c.csn + ". Your car and everything you earned for it come with you.</p>"
     : "<div class='lcard" + (c.join ? " on" : "") + "'><b>Stock Car League</b><small>20 cars, the big tracks, " + CWEEKS + " races. Comes with the league's stock car.</small><div class='oparts'>" + bars("car") + "</div><small>How far that car can go</small>" +
-      (!open ? "<button disabled>Opens soon</button>" : c.join ? "<button disabled>Joined ✓</button>" : mem ? "<button data-j='1'" + (c.cr < KLEAGUE ? " disabled" : "") + ">Join · " + cCr(KLEAGUE) + "</button>" : "<button data-j='crew'>Pit Crew league · see the Pit Crew</button>") + "</div>" +
+      (!open ? "<button disabled>Opens soon</button>" : c.join ? "<button disabled>Joined ✓</button>" : mem ? "<button data-j='1'" + (c.cr < KLG() ? " disabled" : "") + ">Join · " + cCr(KLG()) + "</button>" : "<button data-j='crew'>Pit Crew league · see the Pit Crew</button>") + "</div>" +
       "<div class='lcard" + (c.join ? "" : " on") + "'><b>Kart League</b><small>Free. Your kart keeps its upgrades.</small><div class='oparts'>" + bars("kart") + "</div><small>How far a kart can go</small></div>");
   const crew = "<h3>Crew contracts</h3><p class='small' style='margin:0 0 3px'>Every contract ends with the season. Extend who you want to keep. More stars cost more. Anyone you let go is replaced by a 1 star rookie.</p>" +
     c.crew.map((m, i) => "<div class='orow'><span class='omood'>" + cFace(m.m, 26) + "<span><b>" + esc(m.n) + " " + cStars(m.sk || 2) + "</b><small>" + esc(m.r) + " · " + ROLEW[i] + "</small></span></span>" + (m.ext ? "<button disabled>Signed ✓</button>" : "<button data-x='" + i + "'" + (cPay(c, m.sk) > c.cr ? " disabled" : "") + ">Extend · " + cCr(cPay(c, m.sk)) + "</button>") + "</div>").join("");
   $("offBody").innerHTML = "<div class='ocol'>" + next + "</div><div class='ocol'>" + crew + "</div>"; $("offGo").textContent = c.join ? "Start in the Stock Car League" : "Start season " + c.sn; only("sOff"); }
 $("offBody").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const c = CAREER.c, t = b.dataset;
-  if (t.j === "crew") return goCrew(); if (t.j) { c.cr -= KLEAGUE; c.join = 1; } else if (t.x) { const m = c.crew[+t.x]; c.cr -= cPay(c, m.sk); m.ext = 1; } else return;
+  if (t.j === "crew") return goCrew(); if (t.j) { c.cr -= KLG(); c.join = 1; } else if (t.x) { const m = c.crew[+t.x]; c.cr -= cPay(c, m.sk); m.ext = 1; } else return;
   cSave(); cOff(); };
 $("offGo").onclick = () => { const c = CAREER.c; c.crew = c.crew.map((m, i) => { if (m.ext) { delete m.ext; return m; } return { n: ROOK[i][ROOK[i][0] === m.n ? 1 : 0], r: ROLES[i], m: 55, sk: 1 }; });
   c.off = 0; const j = c.join; c.join = 0; cSave(); if (j) return cMoveUp();
@@ -3114,7 +3251,7 @@ function cMoveUp() { const c = CAREER.c; c.tier = "car"; c.off = 0; c.csn = 1; c
   const d = cFx({ cr: CSPON * 2, me: 8, tm: 5, fans: 5 }); cSave(); carKart();
   cPanel({ kk: "Moving up", h: "Welcome to the big cars", p: "Your league fee is paid and the stock car is yours. Your sponsor moves up with you: " + CSPON * 2 + " credits for the season. Twenty cars, four times the speed of a kart, and every driver out there used to be the quick kid at a kart track somewhere. You start at the back of the grid and you earn the rest. The car is stock today. Its upgrades are earned by where you finish.", d, go: "Start the season", fn: carShow }); }
 // a new season: points back to zero, everything you built stays. The season counter goes up and the off season card shows first.
-function cSeason(pos, pts, won) { const c = CAREER.c; c.ls = { pos, pts, won: won ? 1 : 0 }; c.off = 1; c.sn++; c.wk = 1; c.day = 0; c.ev = null; c.res = []; c.pc = -1; c.pts = 0; c.riv = [0, 0, 0, 0, 0]; c.lg = null; c.lp = 0; c.cupwk = isCar(c) ? CWEEKS : KWEEKS; if (isCar(c)) { c.riv = CRIV.map(() => 0); c.csn = (c.csn || 1) + 1; } }
+function cSeason(pos, pts, won) { const c = CAREER.c; c.ls = { pos, pts, won: won ? 1 : 0 }; c.off = 1; c.sn++; c.wk = 1; c.day = 0; c.ev = null; c.res = []; c.pc = -1; c.pts = 0; c.riv = [0, 0, 0, 0, 0]; c.lg = null; c.lp = 0; c.cupwk = isCar(c) ? CWEEKS : KWEEKS; if (isCar(c)) { c.riv = CRIV.map(() => 0); c.csn = (c.csn || 1) + 1; }  seasonReward(); }
 // the win screen: your driver beside the kart with the cup, confetti, and the season line
 function cChamp(sn, pts) { const car = isCar(CAREER.c); kartChamp(true); $("chK").textContent = "Season " + sn + " · " + (car ? "Speedway Cup" : "Kart Cup"); $("chP").textContent = pts + " points · " + (car ? CCUP_PAY : CUP_PAY) + " credits for the title";
   let h = ""; const cols = ["#ffcc18", "#f3f3f3", "#e04b4b", "#2b5fd0", "#2fae6a"]; for (let i = 0; i < 46; i++) h += "<i style='left:" + (i * 2.2 + Math.random() * 2).toFixed(1) + "%;background:" + cols[i % 5] + ";animation-delay:-" + (Math.random() * 4).toFixed(2) + "s;animation-duration:" + (3 + Math.random() * 2.5).toFixed(2) + "s'></i>"; $("chConf").innerHTML = h; only("sChamp"); }
@@ -3131,14 +3268,14 @@ function carGo() {
   const c0 = CAREER.c, s = c0.st === "trial" ? { t: "trial", ms: TRIAL_MS } : c0.day < 6 ? { t: "prac", ms: cPracMs(c0) } : { t: "race" }; CAREER.run = s; CAREER.pit = 0; CAREER.pitted = 0; kartChamp(false);
   if (isCar(c0)) {      // car season: your race car, the normal 19 other cars, this week's track
     VF = 30; BL = 5.5; BW = 2.7; if (CAREER.bots0) { for (const b of bots) b.mesh.visible = false; bots.splice(0); bots.push(...CAREER.bots0); CAREER.bots0 = null; }
-    const t = cTrk(c0.wk); setTrack(t[0]); setNight(!!t[1]); makeBots(); const up = 1 + clamp((c0.csn || 1) - 2, 0, 4) * .004;      // from the third car season on the field gets a little quicker each year
+    const t = cTrk(c0.wk); setTrack(t[0]); setNight(!!t[1]); makeBots(); const up = hardOn() ? 1.01 + clamp((c0.csn || 1) - 1, 0, 5) * .008 : 1 + clamp((c0.csn || 1) - 2, 0, 4) * .004;      // from the third car season on the field gets a little quicker each year
     for (const b of bots) { if (!b.v0) b.v0 = [b.vmax, b.grip, b.acc]; const form = s.t === "race" ? up * (1 + (Math.random() - .5) * .03) : up; b.vmax = b.v0[0] * form; b.grip = b.v0[1] * form; b.acc = b.v0[2] * form; b.pit = 0; }      // every driver has good days and bad days, so the same car does not win every week
     RACE_LAPS = s.t === "race" ? CLAPS : 3; startRun(s.t === "race" ? "race" : "practice"); ghost = null; return; }
   VF = 12; BL = 3.4; BW = 2.1;
   if (TRK !== "kart") setTrack("kart");
   if (!CAREER.kb) { CAREER.kb = []; const cols = ["#e04b4b", "#2b5fd0", "#2fae6a", "#ff7a1a", "#9b59d0"], hel = ["#f3f3f3", "#f2c230", "#16171b", "#f3f3f3", "#f2c230"];
     for (let i = 0; i < 5; i++) { const t = i / 4, L = a => a[0] + (a[1] - a[0]) * t, b = { i, mesh: kartMesh(cols[i], hel[i], cols[i], 0, cols[i]), vmax: L(KBOT.vmax), grip: L(KBOT.grip), acc: L(KBOT.acc), base: (i % 3 - 1) * 27, s: 0, d: 0, dOff: 0, v: 0, fin: null, wait: 0 }; b.mesh.visible = false; scene.add(b.mesh); CAREER.kb.push(b); } }
-  { const up = 1 + Math.min(c0.sn - 1, 6) * .005; for (const b of CAREER.kb) { const t = b.i / 4, L = a => (a[0] + (a[1] - a[0]) * t) * up; b.vmax = L(KBOT.vmax); b.grip = L(KBOT.grip); b.acc = L(KBOT.acc); } }      // the other karts get half a percent quicker each season, up to 3 percent
+  { const up = hardOn() ? 1.01 + Math.min(c0.sn - 1, 6) * .01 : 1 + Math.min(c0.sn - 1, 6) * .005; for (const b of CAREER.kb) { const t = b.i / 4, L = a => (a[0] + (a[1] - a[0]) * t) * up; b.vmax = L(KBOT.vmax); b.grip = L(KBOT.grip); b.acc = L(KBOT.acc); } }      // the other karts get half a percent quicker each season, up to 3 percent
   RACE_LAPS = s.t === "race" ? KLAPS : 3;
   if (!CAREER.bots0) { CAREER.bots0 = bots.splice(0); for (const b of CAREER.bots0) b.mesh.visible = false; bots.push(...CAREER.kb); }
   startRun(s.t === "race" ? "race" : "practice"); ghost = null; kartPose(myCar, true); for (const b of bots) { kartPose(b.mesh, true); b.pit = 0; }
@@ -3150,7 +3287,7 @@ function carLap(ms) { const s = CAREER.run; if (!s) return; if (s.t === "trial" 
 // the pit stop: at the end of lap 2 every kart stops. The screen fades to black, your crew works, and it fades back in.
 // A happy crew is quicker (3.0 s at best, 6.0 s at worst). The other karts all take 4.4 s.
 const pitEl = document.createElement("div"); pitEl.id = "cPit"; document.body.appendChild(pitEl);
-function carPit() { const c = CAREER.c, T = +Math.max(2.2, 3 + (100 - cTeam(c)) / 100 * 3 - cSk(c, 0) * .3 - (cSk(c, 1) + cSk(c, 2)) * .1 - (c.shop || 0) * .2).toFixed(1); CAREER.pit = CAREER.pitT = T; CAREER.pitted = 1; car.v = 0;
+function carPit() { const c = CAREER.c, T = +Math.max(2.2, 3 + (100 - cTeam(c)) / 100 * (hardOn() ? 4.5 : 3) - cSk(c, 0) * .3 - (cSk(c, 1) + cSk(c, 2)) * .1 - (c.shop || 0) * .2).toFixed(1); CAREER.pit = CAREER.pitT = T; CAREER.pitted = 1; car.v = 0;
   if (isCar(c)) for (const b of bots) b.wait = Math.max(b.wait, 0) + PIT_BOT;      // car seasons: the field takes its stop at the same moment, wherever each car is, so nobody piles up on the line
   pitEl.innerHTML = "Pitting<small>" + esc(c.crew.map(m => m.n).join(", ").replace(/, ([^,]*)$/, " and $1")) + " are on it</small>"; pitEl.classList.add("on"); }
 function carPitStep(dt) { if (kind !== "race") return false;
@@ -3277,6 +3414,149 @@ async function carClaimGo() { const m = $("clMsg"), who = $("clEmail").value.tri
   if (d.ok && SV.carOrder) { $("clEmail").value = ""; fillGarage(); show("sGarage"); return ask("Custom car", "Found it", "Your payment is linked to @" + me.name + ". Tap the yellow Build it now button in your garage.", "Let's go", () => show("sGarage")); }
   m.className = "msg bad";
   m.textContent = d.why === "none" ? "No paid car found under that name or email. Check the spelling, or DM @internetmotorspeedway." : d.why === "taken" ? "That payment is already linked to another driver. DM @internetmotorspeedway and we'll sort it out." : d.why === "wait" ? "Too many tries. Wait an hour, or DM @internetmotorspeedway." : d.why === "pin" ? "Wrong PIN. Go back and try again." : "Couldn't check. Check your signal and try again."; }
+
+// ---------- DRAFT (Brady via HOME, Nov 27): earn your own car, and the free Weekly Prize Lap. Both are OFF on the live game until Brady says go.
+// Two locks each: the switch here, and the server's own switch (Settings tab: car_earn_on, weekly_on). The server needs v18 (game-backend/Code_DRAFT_v18_earn_weekly.gs).
+const EARN_LIVE = true, WEEKLY_LIVE = false;      // Brady, Nov 30 (Decisions tab): earn your own car is live. Weekly prize lap still off.
+// --- earn your own car (Brady, Nov 27: "50 points don't necessarily mean 50 races"): car points come from how you finish.
+// P1 = 5, P2 = 4, P3 = 3, top 10 = 2, any other finish = 1, and +2 when you beat your own best lap in that race. Pit Crew earns double.
+// At 50 the normal car builder opens (colors and a number).
+const CAR_NEED = 50; let earnB0 = 0, earnGot = "";
+function earnPtsFor(pl, nb, crew) { return ((pl === 1 ? 5 : pl === 2 ? 4 : pl === 3 ? 3 : pl >= 1 && pl <= 10 ? 2 : 1) + (nb ? 2 : 0)) * (crew ? 2 : 1); }
+const earnNB = () => raceLaps.slice(0, RACE_LAPS).some(l => !earnB0 || l.t < earnB0);
+const carPts = () => LIVE ? +SV.carPts || 0 : +store.get("cp:" + me.name) || 0, carNeed = () => LIVE ? +SV.carNeed || CAR_NEED : CAR_NEED;
+const earnOn = () => !LITE && !!me && (LIVE ? (!FULL || EARN_LIVE) && !!SV.carEarn && !SV.carOrder : !FULL && !store.get("cb:" + me.name));
+function earnPaint() { const b = $("bEarn"), on = earnOn(); b.hidden = !on; if (!on) return;
+  const n = carNeed(), p = Math.min(carPts(), n);
+  $("bEarnT").textContent = p >= n ? "Your own car is earned" : "Earn your own car · " + p + " of " + n; $("bEarnBar").style.width = (100 * p / n).toFixed(1) + "%"; }
+function earnLocal() { if (LIVE || !earnOn()) return; store.set("cp:" + me.name, carPts() + earnPtsFor(place, earnNB(), member())); }      // the draft keeps the count on this phone
+function earnLine(p0) { if (p0 < 0) return ""; const p = carPts(), n = carNeed();      // p0 = the points before this race, or -1 when earning is off for this driver
+  if (p >= n && p0 < n) { store.set("rwq:" + me.name, "car"); return " You earned your own car. Build it in your garage."; }
+  return p >= n ? "" : " Car points: +" + (p - p0) + (place >= 1 && place <= 3 ? " for P" + place : "") + (earnNB() ? ", new best lap" : "") + ". " + p + " of " + n + "."; }
+$("bEarn").onclick = () => { const n = carNeed(), p = Math.min(carPts(), n), left = n - p;
+  if (p >= n) return ask("Earn your own car", "You earned it", LIVE ? "Tap the yellow Build it now button in your garage." : "DRAFT: on the live game the car builder opens here.", "OK", () => show("sGarage"));
+  ask("Earn your own car", p + " of " + n + " car points", "Win a race: 5 points. Second: 4. Third: 3. Top 10: 2. Any finish: 1. Beat your own best lap in a race: 2 more. " + (member() ? "Pit Crew earns double. " : "Pit Crew members earn double. ") +
+    "At " + n + " you build your own car: your colors and your number. " + left + " to go.", "Race now", () => only("sMode")); };
+
+// --- Weekly Prize Lap: free for every follower. Speedway Oval, the same stock car for everyone, fastest checked lap of the week wins. Brady pays the winner himself.
+let wkRun = false, WK = null, wkAt = 0, wkAge = false;
+const wkLocalId = () => { const d = new Date(), m = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return "W" + m.getFullYear() + "-" + (m.getMonth() + 1) + "-" + m.getDate(); };
+const wkKey = () => "wk:" + ((WK && WK.week) || wkLocalId()) + ":" + me.name;
+const weeklyOn = () => !LITE && !!me && (LIVE ? (!FULL || WEEKLY_LIVE) && !!WK && WK.on : !FULL);
+async function loadWeekly(force) {
+  if (!LIVE) { const mine = +store.get("wk:" + wkLocalId() + ":" + me.name) || 0; WK = { on: !FULL, week: wkLocalId(), daysLeft: 8 - (new Date().getDay() || 7), prize: 25, drivers: mine ? 1 : 0, mine, rank: mine ? 1 : 0, rows: mine ? [{ n: me.name, t: mine }] : [], last: null }; return; }
+  if (FULL && !WEEKLY_LIVE) return; if (!force && WK && performance.now() - wkAt < 60000) return;
+  try { const d = await (await fetch(API + "?a=weekly&n=" + encodeURIComponent(me.name))).json(); WK = d.weekly || null; wkAt = performance.now(); } catch (e) {} }
+function weeklyBtn() { const on = weeklyOn(); $("bWeekly").hidden = !on; if (on) $("bWeeklyS").textContent = "Free to enter. The fastest lap this week wins $" + ((WK && WK.prize) || 25) + "."; }
+$("bRace").addEventListener("click", () => { weeklyBtn(); if (me) loadWeekly().then(weeklyBtn); });
+function drawWeekly() { if (!WK) return; const d = WK.daysLeft;
+  $("wPrize").textContent = "$" + WK.prize; $("wEnds").textContent = d <= 1 ? "Tonight" : d + " days"; $("wMine").textContent = WK.mine ? fmt(WK.mine) : "--";
+  $("wRank").textContent = WK.rank ? "You are #" + WK.rank + " of " + WK.drivers + " this week." : WK.drivers ? WK.drivers + (WK.drivers === 1 ? " driver has" : " drivers have") + " set a lap this week." : "Nobody has set a lap yet this week. Be the first.";
+  $("wRows").innerHTML = WK.rows.slice(0, 10).map((r, i) => "<li" + (r.n === me.name ? " class='me'" : "") + "><i>" + (i + 1) + "</i><b>@" + esc(r.n) + "</b><span>" + fmt(r.t) + "</span></li>").join("");
+  $("wLast").textContent = WK.last ? "Last week: @" + WK.last.n + " won with " + fmt(WK.last.t) + "." : "";
+  $("wAge").classList.toggle("on", wkAge); $("wGo").disabled = !wkAge; }
+async function openWeekly() { only("sWeekly"); $("wMsg").textContent = ""; drawWeekly(); await loadWeekly(true); if (cur === "sWeekly") drawWeekly(); }
+$("bWeekly").onclick = openWeekly;
+$("wAge").onclick = () => { wkAge = !wkAge; drawWeekly(); };
+function startWeekly() {
+  if (TRK !== "oval") setTrack("oval"); if (night) setNight(false);
+  startRun("practice"); wkRun = true; ghost = null;
+  ST = { vmax: UPG[0].vals[0], grip: UPG[1].vals[0], accel: UPG[2].vals[0] }; }      // the same stock car for everyone: nothing bought or earned makes this lap faster
+$("wGo").onclick = () => { if (wkAge) startWeekly(); };
+$("bAgain").addEventListener("click", e => { if (wkRun) { e.stopImmediatePropagation(); startWeekly(); } }, true);
+async function wkLap(ms, g) {      // every finished lap of a prize run. Only a lap that beats your own week is sent.
+  const k = wkKey(), b = +store.get(k) || 0; if (b && ms >= b) return; store.set(k, ms);
+  if (!LIVE) return loadWeekly();
+  try { const d = await srv({ a: "wlap", t: ms, g }); if (d.ok && d.weekly) { WK = d.weekly; wkAt = performance.now(); } else if (!d.ok) { store.set(k, b || ""); wkBad = d.why || "x"; } } catch (e) { store.set(k, b || ""); wkBad = "net"; }
+  if (cur === "sResult" && wkRun) wkResult(); }
+let wkBad = "";
+function wkResult() {
+  $("rKind").textContent = "Weekly Prize Lap"; $("rPosBox").hidden = true; $("bAgain").textContent = "Go again"; $("bSave").hidden = true;
+  const mine = (WK && WK.mine) || +store.get(wkKey()) || 0, m = $("rMsg"); m.className = wkBad ? "msg bad" : "msg good";
+  $("rHead").textContent = !runBest ? "No full lap yet" : mine && runBest <= mine ? "Your best prize lap this week" : "Back in the pits";
+  m.textContent = wkBad ? (wkBad === "net" ? "Your lap didn't reach the server. Check your signal and go again." : wkBad === "off" ? "The Weekly Prize Lap is closed right now." : "The server couldn't confirm that lap, so it doesn't count. Go again.")
+    : !mine ? "Cross the line, go all the way around and cross it again to set a prize lap." : "This week: " + fmt(mine) + (WK && WK.rank ? " · #" + WK.rank + " of " + WK.drivers : "") + ". Stock car, same for everyone.";
+  wkBad = ""; }
+
+// --- season rewards (Brady, Nov 27): finish a full season of My Career and you earn a ride. The first one is the Motorcycle. Every season after that you pick a Legend ride.
+// DRAFT: what you won is kept on this phone only. Before this goes live it should move to the server, or a new phone starts with nothing.
+const REWARD_LIVE = false;
+function wonRides() { if (!me || LITE) return []; try { return JSON.parse(store.get("won:" + me.name) || "[]").filter(k => BODY_SCALE[k]); } catch (e) { return []; } }
+function winRide(k) { const w = wonRides(); if (!w.includes(k)) { w.push(k); store.set("won:" + me.name, JSON.stringify(w)); } }
+function seasonReward() { if (LITE || !me || (FULL && !REWARD_LIVE)) return;
+  if (!wonRides().includes("motorcycle")) { winRide("motorcycle"); store.set("rwq:" + me.name, "motorcycle"); }
+  else if (LEGENDS.some(k => !ownedShapes().includes(k))) store.set("rwq:" + me.name, "pick"); }
+let rwBusy = false, rwTimer = 0;
+function rewardCheck() { if (rwBusy || !me || cur !== "sGarage") return; const q = store.get("rwq:" + me.name); if (!q) return; rwBusy = true; setTimeout(() => { if (cur === "sGarage") showReward(q); else rwBusy = false; }, 500); }
+function rwConfetti() { const cv = $("rwFx"), x = cv.getContext("2d"), w = cv.width = cv.clientWidth, h = cv.height = cv.clientHeight, col = ["#ffcc18", "#ff4b3e", "#6ff3ff", "#3ddc84", "#ffffff", "#ff8a1e"], P = [];
+  for (let i = 0; i < 150; i++) P.push({ x: w / 2 + (Math.random() - .5) * w * .3, y: h * .45, vx: (Math.random() - .5) * w * .016, vy: -Math.random() * h * .028 - h * .006, s: 4 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: col[i % 6] });
+  let t = 0; clearInterval(rwTimer); rwTimer = setInterval(() => { t++; x.clearRect(0, 0, w, h);
+    for (const p of P) { p.vy += h * .00055; p.x += p.vx; p.y += p.vy; p.vx *= .99; p.r += p.vr; if (p.y > h + 20 && t < 260) { p.y = -10; p.x = Math.random() * w; p.vy = Math.random() * 2; p.vx = (Math.random() - .5) * 2; }
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); }
+    if (t > 460) { clearInterval(rwTimer); x.clearRect(0, 0, w, h); } }, 16); }
+function rwReveal(k, kTxt, pTxt, goTxt) {      // the big moment: the ride drops onto the turntable, the name slams in, confetti
+  if (k !== "car") { winRide(k); store.set("ride:" + me.name, k); me.shape = k; try { rebuildCar(); } catch (e) {} }
+  $("sReward").hidden = false; $("rwPick").hidden = true; $("rwK").textContent = kTxt; $("rwH").textContent = "You earned"; $("rwName").textContent = k === "car" ? "Your own car" : BODY_NAME[k] || k; $("rwP").textContent = pTxt; $("rwGo").textContent = goTxt; $("rwGo").hidden = false;
+  const s = $("sReward"); s.classList.remove("go"); void s.offsetWidth; s.classList.add("go"); rwConfetti(); if (navigator.vibrate) try { navigator.vibrate([60, 60, 60, 60, 220]); } catch (e) {} }
+function showReward(q) { document.body.classList.add("rwon"); $("sReward").hidden = q === "motorcycle"; $("sReward").dataset.q = q;
+  if (q === "pick") { const left = LEGENDS.filter(k => !ownedShapes().includes(k)); $("sReward").classList.remove("go"); $("rwK").textContent = "Season complete"; $("rwH").textContent = "Pick your Legend"; $("rwName").textContent = ""; $("rwP").textContent = "One Legend ride for every season you finish."; $("rwGo").hidden = true;
+    const pk = $("rwPick"); pk.hidden = false; pk.innerHTML = left.map(k => "<button data-k='" + k + "'>" + esc(BODY_NAME[k] || k) + "</button>").join(""); return; }
+  if (q === "car") return rwReveal("car", "50 car points", "Your colors and your number. Build it now.", LIVE ? "Build it now" : "Nice");
+  cineStart("motorcycle", () => rwReveal("motorcycle", "Season complete", "It is in your garage for good. Finish another season to pick a Legend ride.", "Take it for a ride")); }
+$("rwPick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; $("sReward").hidden = true; cineStart(k, () => { $("sReward").hidden = false; rwReveal(k, "Season complete", "It is in your garage for good. Finish another season for the next one.", "Take it for a ride"); }); };
+$("rwGo").onclick = () => { const q = $("sReward").dataset.q; store.set("rwq:" + me.name, ""); clearInterval(rwTimer); $("sReward").hidden = true; document.body.classList.remove("rwon"); rwBusy = false; fillGarage(); show("sGarage"); if (q === "car" && LIVE && SV.carOrder) $("bBuild").click(); };
+if (!FULL && QS.has("reward")) { const iv = setInterval(() => { if (me && myCar && cur === "sGarage") { clearInterval(iv); if (QS.get("reward") === "car") store.set("rwq:" + me.name, "car"); else seasonReward(); rewardCheck(); } }, 400); }      // draft only: draft.html?reward shows the moment without playing a whole season
+
+// --- the reveal clip (Brady, Nov 28: "like a movie trailer"). About 12 seconds on the Speedway Oval, all in the game's own 3D:
+// 1 the camera flies in over the track, 2 dives and rips past the ride, 3 slow motion: the parts fly together and the paint flows on,
+// 4 it launches past the camera, 5 a fast tracking shot, 6 a high shot through the corner, 7 it disappears down the back straight. Tap Skip any time.
+var cine = null;
+function cineStart(k, done) {
+  const prevT = TRK, prevN = night; if (TRK !== "oval") setTrack("oval"); night = false; garOn = null;
+  const g = bodyCar({ shape: k, body: me.body, roof: me.roof || null, num: me.num || "", glow: false }); scene.add(g);
+  const parts = [], mats = new Map(); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  g.traverse(o => { if (o.material && !mats.has(o.material) && o.material.color) mats.set(o.material, o.material.color.clone()); });
+  for (const o of g.children) { const a = rnd() * 6.283, r = 5 + rnd() * 9, home = o.position.clone(), hq = o.quaternion.clone();
+    const from = home.clone().add(new THREE.Vector3(Math.cos(a) * r, 2 + rnd() * 7, Math.sin(a) * r)), fq = new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6));
+    parts.push({ o, home, hq, from, fq, d: rnd() * .45 }); o.position.copy(from); o.quaternion.copy(fq); }
+  for (const [m] of mats) m.color.set(0x8a8d94);
+  const fl = new THREE.PointLight(0xfff0c0, 0, 60); scene.add(fl);
+  if (myCar) myCar.visible = false;
+  cine = { t: 0, k, g, parts, mats, fl, done, prevT, prevN, sB: S0 - 150, cut: -1, slam: false };
+  document.body.classList.add("cineon"); const c = $("cine"); c.hidden = false; $("cineT").textContent = ""; $("cineT").style.opacity = 0; $("cineF").style.opacity = 0; $("cineCap").textContent = "Season complete";
+}
+function cineEnd() { if (!cine) return; const c = cine; cine = null; scene.remove(c.g); scene.remove(c.fl); for (const [m, col] of c.mats) m.color.copy(col);
+  if (myCar) myCar.visible = true; night = c.prevN; if (c.prevT !== "oval") setTrack(c.prevT); garOn = null; camera.near = .5; audioOff();
+  document.body.classList.remove("cineon"); $("cine").hidden = true; c.done(); }
+$("cineSkip").onclick = cineEnd;
+function cineFrame(dt) {
+  const c = cine; c.t += dt; const t = c.t, sB = c.sB, ez = u => u * u * (3 - 2 * u), U = (a, b) => clamp((t - a) / (b - a), 0, 1), lerp = (a, b, u) => a + (b - a) * u;
+  const at = (s, d, z) => { const q = spotOval(s, d); return V(q.x, q.y, z); }, put = (s, lean) => { const q = spotOval(s, 0); c.g.position.copy(V(q.x, q.y, .1)); c.g.rotation.order = "YZX"; c.g.rotation.y = q.th; c.g.rotation.x = lean || 0; return q; };
+  const cam = (pos, look, fov, shake) => { if (shake) { pos.x += (Math.random() - .5) * shake; pos.y += (Math.random() - .5) * shake; } camera.fov = fov; camera.position.copy(pos); camera.lookAt(look); };
+  if (camera.view) camera.clearViewOffset();
+  const shot = t < 2.8 ? 0 : t < 3.9 ? 1 : t < 7.5 ? 2 : t < 8.4 ? 3 : t < 9.4 ? 4 : t < 10.7 ? 5 : t < 11.9 ? 6 : 7;
+  if (shot !== c.cut) { c.cut = shot; if (shot > 1 && shot < 7) c.fT = t;
+    if (shot === 2) $("cineCap").textContent = "You earned"; if (shot === 3) { $("cineCap").textContent = ""; try { audioOn(); } catch (e) {} } }
+  if (shot === 7) return cineEnd();
+  $("cineF").style.opacity = c.fT != null ? Math.max(0, .85 * (1 - (t - c.fT) / .2)) : 0;      // white flash on every cut
+  { const T = $("cineT"), a = t - 6.7; if (a < 0 || shot > 3) T.style.opacity = 0; else { const o = shot === 3 ? Math.max(0, 1 - (t - 7.5) / .3) : Math.min(1, a / .12), sc = shot === 3 ? 1 + (t - 7.5) * 2 : a < .3 ? 3 - 2 * ez(a / .3) : 1 + .03 * Math.sin(a * 6); T.style.opacity = o; T.style.transform = "scale(" + sc.toFixed(3) + ")"; } }
+  const bikeAt = at(sB, 0, 1.2);
+  if (shot === 0) { const u = ez(U(0, 2.8)), s = lerp(sB - 1150, sB - 300, u); put(sB); cam(at(s, lerp(70, 0, u), lerp(150, 34, u)), at(s + 260, 0, 0), 62); }
+  else if (shot === 1) { const u = U(2.8, 3.9), e = u * u, s = lerp(sB - 300, sB + 30, e); put(sB); const look = at(lerp(sB, sB + 200, clamp((u - .8) * 5, 0, 1)), 0, 1.2); cam(at(s, lerp(0, 3.2, e), lerp(34, 1.3, Math.min(1, e * 1.3))), look, lerp(62, 92, e), .25); }
+  else if (shot === 2) { const u = U(3.9, 7.5), q = put(sB), a = q.th + 2.5 - u * 1.9, r = lerp(15, 9.5, ez(u));      // slow motion: orbit while it builds itself
+    cam(V(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r, lerp(4.2, 1.9, u)), at(sB, 0, 1.5), 40);
+    const done = U(3.9, 6.7);
+    for (const p of c.parts) { let v = clamp((done - p.d) / .55, 0, 1); v = 1 - Math.pow(1 - v, 3); const over = v < 1 ? 1 + .12 * Math.sin(v * Math.PI) : 1; p.o.position.lerpVectors(p.from, p.home, v).multiplyScalar(1); p.o.quaternion.slerpQuaternions(p.fq, p.hq, v); p.o.scale.setScalar(over); }
+    const paint = ez(U(6.2, 7.0)); for (const [m, col] of c.mats) m.color.set(0x8a8d94).lerp(col, paint);
+    c.fl.position.copy(V(q.x, q.y, 3)); c.fl.intensity = t > 6.7 ? Math.max(0, 9 * (1 - (t - 6.7) / .7)) : 0;
+    if (t > 6.7 && !c.slam) { c.slam = true; const T = $("cineT"); T.textContent = BODY_NAME[c.k] || c.k; if (navigator.vibrate) try { navigator.vibrate([40, 40, 200]); } catch (e) {} } }
+  else { for (const p of c.parts) { p.o.position.copy(p.home); p.o.quaternion.copy(p.hq); p.o.scale.setScalar(1); } for (const [m, col] of c.mats) m.color.copy(col); c.fl.intensity = 0;
+    try { if (eng && AC && !muted) { eng.set(.55 + .4 * U(7.5, 9), 1, AC.currentTime, .05); gain.gain.setTargetAtTime(.5, AC.currentTime, .05); } } catch (e) {}
+    if (shot === 3) { const u = U(7.5, 8.4), s = sB + 150 * u * u; put(s); cam(at(sB + 95, -5, 1.0), at(s, 0, 1.3), lerp(40, 62, u), u > .6 ? .3 : 0); }      // launches past a camera on the ground
+    else if (shot === 4) { const u = U(8.4, 9.4), s = sB + 180 + 135 * (t - 8.4); put(s); cam(at(s + 8, 11, 1.6), at(s + 1, 0, 1.4), 32, .22); }                       // tracking shot beside it
+    else if (shot === 5) { const u = U(9.4, 10.7), s0 = 2 * HX - 40, s = s0 + 125 * (t - 9.4); put(s, -.5 * ez(clamp((s - 2 * HX) / 60, 0, 1))); cam(at(2 * HX + ARC * .42, -38, 20), at(s + 6, 0, 1), lerp(26, 17, u)); }      // high shot through turn 1
+    else { const u = U(10.7, 11.9), s0 = 2 * HX + 2 * ARC + 2 * HY + 120, tt = t - 10.7, s = s0 + 40 * tt + 75 * tt * tt; put(s); cam(at(s0 - 9, 1.5, 1.1), at(s, 0, 1.3), lerp(52, 20, ez(u)), .12 * (1 - u)); } }
+}
 // ---------- start: remember the last username
 const saved = store.get("user");
 if (saved) { $("uname").value = saved; signIn(saved, true); }

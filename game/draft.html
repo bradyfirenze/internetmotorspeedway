@@ -3418,7 +3418,7 @@ async function carClaimGo() { const m = $("clMsg"), who = $("clEmail").value.tri
 
 // ---------- DRAFT (Brady via HOME, Nov 27): earn your own car, and the free Weekly Prize Lap. Both are OFF on the live game until Brady says go.
 // Two locks each: the switch here, and the server's own switch (Settings tab: car_earn_on, weekly_on). The server needs v18 (game-backend/Code_DRAFT_v18_earn_weekly.gs).
-const EARN_LIVE = false, WEEKLY_LIVE = false;
+const EARN_LIVE = true, WEEKLY_LIVE = false;      // Brady, Nov 30 (Decisions tab): earn your own car is live. Weekly prize lap still off.
 // --- earn your own car (Brady, Nov 27: "50 points don't necessarily mean 50 races"): car points come from how you finish.
 // P1 = 5, P2 = 4, P3 = 3, top 10 = 2, any other finish = 1, and +2 when you beat your own best lap in that race. Pit Crew earns double.
 // At 50 the normal car builder opens (colors and a number).
