@@ -554,7 +554,7 @@ function textTex(lines, w, h, bg, fg, font, fit = .92) {
 // blender/tier_models.py: Blender coords, +X nose, wheels on z = 0, already race car size). Anything else = the race car.
 // $20 Legend rides (Brady OK Nov 16): prop | mower | shopcart | wheelbarrow | skateboard | golfcart | wheelchair, same tier_models.py port.
 const KIND_NAME = { monster: "Monster truck", bus: "School bus", f1: "F1 car", jet: "Fighter jet", dragon: "Dragon", prop: "Stunt plane", mower: "Riding mower",
-  shopcart: "Shopping cart", wheelbarrow: "Wheelbarrow", skateboard: "Skateboard", golfcart: "Golf cart", wheelchair: "Sport wheelchair", carrier: "Aircraft carrier" };
+  shopcart: "Shopping cart", wheelbarrow: "Wheelbarrow", skateboard: "Skateboard", golfcart: "Golf cart", wheelchair: "Sport wheelchair", policebox: "Police box", floathead: "Floating head", carrier: "Aircraft carrier" };
 const RIDE_KINDS = new Set(Object.keys(KIND_NAME));
 function rideModel(c) {
   const g = new THREE.Group(), std = (hex, r = .35) => new THREE.MeshStandardMaterial({ color: hex, roughness: r, metalness: .15 });
@@ -638,23 +638,9 @@ function rideModel(c) {
 const NUM_AT = { prop: [[-1.3, .5, 1.5, .55], [-1.3, -.5, 1.5, .55]], mower: [[1.35, .77, 1.3, .55], [1.35, -.77, 1.3, .55]], shopcart: [[.1, 1.25, 2.2, .7], [.1, -1.25, 2.2, .7]],
   wheelbarrow: [[.55, .99, 1.75, .55], [.55, -.99, 1.75, .55]], skateboard: [[1.0, .5, 1.135, .8, "up"], [1.0, -.5, 1.135, .8, "up"]],
   golfcart: [[1.6, .97, 1.15, .55], [1.6, -.97, 1.15, .55]], wheelchair: [[-1.04, 0, 2.3, .8, "back"]],
-  carrier: [[-.45, -.425, 1.82, .5], [-.45, -.895, 1.82, .5], [3.0, 0, 1.215, .7, "up"]] };
+  policebox: [], floathead: [], carrier: [[-.45, -.425, 1.82, .5], [-.45, -.895, 1.82, .5], [3.0, 0, 1.215, .7, "up"]] };   // police box: the number is on its sign bands; floating head: the garage sign has the @ and number
 const LEGEND_SCALE = { prop: .85, wheelchair: 1.3 };
 const LEGEND_RIDES = {
-  // Aircraft carrier ($30 one-off, @weals_123, Nov 20), from tier_models.py carrier(). Generic ship, no navy marks. Body = hull, roof color = stripes and parked jets.
-  carrier({ g, box, cyl, std, P, R, rim, glass, red, blk }) {
-    const DK = std(0x4a4d50, .75), BOT = std(0xa03c3c, .6), LN = std(0xf6f6f2, .5), GRN = new THREE.MeshBasicMaterial({ color: 0x2aff60 }), turn = (o, a) => { o.rotation.y = a; return o; };
-    box([-.2, 0, .14], [5.6, 1.1, .28], BOT); box([-.2, 0, .45], [5.8, 1.2, .35], P); box([-.1, 0, .85], [6.1, 1.45, .45], P);
-    for (const sy of [1, -1]) { for (const x of [-1.9, -.6, .7]) box([x, sy * .73, .88], [.7, .02, .22], blk); box([2.85, sy * .52, .85], [.04, .04, .04], sy > 0 ? red : GRN); box([.1, sy * .82, 1.195], [6.4, .04, .02], R); }
-    for (const [x, w, z, h] of [[3.1, 1.05, .78, .55], [3.55, .7, .84, .45], [3.9, .36, .9, .36]]) box([x, 0, z], [.5, w, h], P);
-    box([-3.15, 0, .72], [.3, 1.15, .5], P); box([.2, 0, 1.12], [7, 1.75, .14], DK); turn(box([-1, .78, 1.12], [3.2, .9, .136], DK), .16);
-    for (let x = -2.7; x < 2.8; x += .6) box([x, -.05, 1.197], [.32, .05, .02], LN); turn(box([-1, .62, 1.2], [3.4, .05, .02], LN), .16);
-    for (const x of [2.2, 1.35]) box([x, -.35, 1.198], [.7, .06, .02], R);
-    box([-.3, -.66, 1.72], [1.3, .42, 1.06], P); box([-.05, -.66, 2.12], [.85, .44, .22], glass); box([-.2, -.66, 2.32], [.9, .4, .18], P); box([-.3, -.66, 1.42], [1.32, .44, .14], R);
-    box([-.45, -.66, 2.75], [.09, .09, .7], rim); box([-.45, -.66, 2.9], [.05, .5, .05], rim); cyl([-.05, -.66, 2.5], .2, .06, rim, "z", 12); box([-.45, -.66, 3.12], [.07, .07, .07], red);
-    for (const [x, y, a] of [[.5, -.15, 0], [-1.6, .25, .16], [-2.3, .55, .16], [2.55, .35, 0]]) { const j = new THREE.Group(); j.position.copy(V(x, y, 1.22)); j.rotation.y = a; g.add(j);
-      box([0, 0, .06], [.55, .1, .1], R, j); box([-.05, 0, .06], [.22, .48, .03], R, j); box([-.22, 0, .14], [.12, .03, .14], R, j); }
-  },
   prop({ g, box, cyl, wheel, P, R, rim, glass, blk }) {
     box([0, 0, 1.5], [4.2, .95, .95], P); box([-2.5, 0, 1.6], [1, .65, .65], P); box([-3.2, 0, 1.68], [.7, .4, .4], P);
     cyl([2.3, 0, 1.5], .6, .5, R, "x", 20); cyl([2.62, 0, 1.5], .2, .2, rim, "x", 12);
@@ -718,6 +704,56 @@ const LEGEND_RIDES = {
       box([-1, sy * .88, 2.1], [.1, .1, 1.8], P); box([-1.25, sy * .88, 2.95], [.5, .1, .1], blk); box([1.05, sy * .6, .95], [.08, .08, .9], P, undefined, [0, .4, 0]);
     }
     box([-.2, 0, 1.35], [1.4, 1.75, .18], R); box([-.95, 0, 2.2], [.15, 1.7, 1.5], R); box([1.25, 0, .55], [.5, 1.2, .08], P);
+  },
+  // DRAFT Nov 18: tall blue time-travel style box ($20 Legend, Brady "yep thats perfect!"), from tier_models.py policebox(). Blocky, no real signs:
+  // the 4 sign bands say the buyer's @ (front and back) and number (sides). Body = box paint, roof color = window and lamp glow. 2.3 m square, 4.7 m tall.
+  policebox({ g, box, cyl, std, P, c }) {
+    const D = std(new THREE.Color(c.bodyHex).multiplyScalar(.6)), W = new THREE.MeshBasicMaterial({ color: c.roofHex || "#fff6c8" }), S = std(0x030304, .5);
+    const tag = c.ig ? "@" + c.ig.toUpperCase() : (c.name || "").toUpperCase(), num = c.num ? "#" + c.num : tag;
+    box([0, 0, .1], [2.3, 2.3, .2], D); box([0, 0, 2.05], [1.9, 1.9, 3.7], D);                                   // plinth, core
+    for (const sx of [1, -1]) for (const sy of [1, -1]) box([sx, sy, 2.05], [.22, .22, 3.7], P);                // corner posts
+    for (let a = 0; a < 4; a++) {
+      const ang = a * Math.PI / 2, co = Math.cos(ang), si = Math.sin(ang), rot = [0, 0, ang];
+      const at = (u, z, d = 0) => [co * (.96 + d) - si * u, si * (.96 + d) + co * u, z];
+      box(at(0, 1.95, -.02), [.06, .06, 3.3], P, g, rot);                                                        // middle stile
+      for (const u of [-.44, .44]) {
+        for (const z of [.55, 1.25, 1.95]) box(at(u, z, .02), [.06, .7, .58], P, g, rot);                         // door panels
+        box(at(u, 2.9, .01), [.04, .74, .62], P, g, rot);                                                         // window frame
+        for (const wu of [-.22, 0, .22]) for (const wz of [2.76, 3.04]) box(at(u + wu, wz, .035), [.02, .18, .22], W, g, rot);
+      }
+      box(at(0, 3.62, .02), [.1, 2.1, .4], P, g, rot); box(at(0, 3.62, .06), [.08, 1.95, .3], S, g, rot);       // sign band
+      const t = a % 2 === 0 ? tag : num;
+      if (t) { const m = new THREE.MeshBasicMaterial({ map: textTex(t, 640, 96, null, "#fff", "400 80px Anton, Impact, sans-serif"), transparent: true });
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .285), m); pl.position.copy(V(...at(0, 3.62, .105))); pl.rotation.y = Math.atan2(co, -si); g.add(pl); }
+    }
+    box([0, 0, 3.97], [2.15, 2.15, .14], P); box([0, 0, 4.1], [1.8, 1.8, .14], P); box([0, 0, 4.2], [1.3, 1.3, .1], P);   // stepped roof
+    cyl([0, 0, 4.3], .16, .12, D, "z", 12); cyl([0, 0, 4.47], .12, .24, W, "z", 12); cyl([0, 0, 4.62], .17, .06, D, "z", 12);   // lamp
+  },
+  // Aircraft carrier ($30 one-off, @weals_123, Nov 20), from tier_models.py carrier(). Generic ship, no navy marks. Body = hull, roof color = stripes and parked jets.
+  carrier({ g, box, cyl, std, P, R, rim, glass, red, blk }) {
+    const DK = std(0x4a4d50, .75), BOT = std(0xa03c3c, .6), LN = std(0xf6f6f2, .5), GRN = new THREE.MeshBasicMaterial({ color: 0x2aff60 }), turn = (o, a) => { o.rotation.y = a; return o; };
+    box([-.2, 0, .14], [5.6, 1.1, .28], BOT); box([-.2, 0, .45], [5.8, 1.2, .35], P); box([-.1, 0, .85], [6.1, 1.45, .45], P);
+    for (const sy of [1, -1]) { for (const x of [-1.9, -.6, .7]) box([x, sy * .73, .88], [.7, .02, .22], blk); box([2.85, sy * .52, .85], [.04, .04, .04], sy > 0 ? red : GRN); box([.1, sy * .82, 1.195], [6.4, .04, .02], R); }
+    for (const [x, w, z, h] of [[3.1, 1.05, .78, .55], [3.55, .7, .84, .45], [3.9, .36, .9, .36]]) box([x, 0, z], [.5, w, h], P);
+    box([-3.15, 0, .72], [.3, 1.15, .5], P); box([.2, 0, 1.12], [7, 1.75, .14], DK); turn(box([-1, .78, 1.12], [3.2, .9, .136], DK), .16);
+    for (let x = -2.7; x < 2.8; x += .6) box([x, -.05, 1.197], [.32, .05, .02], LN); turn(box([-1, .62, 1.2], [3.4, .05, .02], LN), .16);
+    for (const x of [2.2, 1.35]) box([x, -.35, 1.198], [.7, .06, .02], R);
+    box([-.3, -.66, 1.72], [1.3, .42, 1.06], P); box([-.05, -.66, 2.12], [.85, .44, .22], glass); box([-.2, -.66, 2.32], [.9, .4, .18], P); box([-.3, -.66, 1.42], [1.32, .44, .14], R);
+    box([-.45, -.66, 2.75], [.09, .09, .7], rim); box([-.45, -.66, 2.9], [.05, .5, .05], rim); cyl([-.05, -.66, 2.5], .2, .06, rim, "z", 12); box([-.45, -.66, 3.12], [.07, .07, .07], red);
+    for (const [x, y, a] of [[.5, -.15, 0], [-1.6, .25, .16], [-2.3, .55, .16], [2.55, .35, 0]]) { const j = new THREE.Group(); j.position.copy(V(x, y, 1.22)); j.rotation.y = a; g.add(j);
+      box([0, 0, .06], [.55, .1, .1], R, j); box([-.05, 0, .06], [.22, .48, .03], R, j); box([-.22, 0, .14], [.12, .03, .14], R, j); }
+  },
+  floathead({ g, box, cyl, std }) {      // $20 Legend @brandonwk23 (Brady OK Nov 20): floating cartoon head, brown hair, fixed colors. tier_models.py floathead().
+    const SK = std(0xedb894, .55), HR = std(0x2b170a, .8), DK = std(0x180c05, .8), EY = std(0x050506, .2), LP = std(0x8c332e, .5),
+      GLW = new THREE.MeshBasicMaterial({ color: 0x4dccff }), SHD = new THREE.MeshBasicMaterial({ color: 0x050506 });
+    const sph = (loc, s, m, rot, seg = 20) => { const o = new THREE.Mesh(new THREE.SphereGeometry(1, seg, seg / 2), m); o.scale.set(s[0], s[2], s[1]); o.position.copy(V(...loc)); if (rot) o.rotation.set(rot[0], rot[2], -rot[1]); g.add(o); return o; };
+    const Z = 2.6;
+    sph([0, 0, Z], [1.25, 1.15, 1.45], SK); sph([.08, 0, Z - .95], [.95, .9, .6], SK); cyl([0, 0, Z - 1.35], .5, .5, SK, "z", 20);
+    sph([-.12, 0, Z + .55], [1.22, 1.2, .95], HR); sph([.7, .25, Z + 1.0], [.55, .75, .32], HR, [.3, -.35, 0]);
+    for (const sy of [1, -1]) { sph([-.05, sy * 1.15, Z - .05], [.18, .1, .3], SK, null, 12); sph([1.12, sy * .42, Z + .1], [.06, .14, .16], EY, null, 12);
+      box([1.14, sy * .42, Z + .42], [.08, .36, .08], DK, g, [sy * -.12, 0, 0]); box([1.08, sy * .3, Z - .66], [.08, .12, .07], LP, g, [sy * .5, 0, 0]); }
+    sph([1.3, 0, Z - .25], [.18, .14, .26], SK, null, 12); box([1.1, 0, Z - .72], [.08, .55, .07], LP);
+    cyl([0, 0, .45], .85, .06, GLW, "z", 32); cyl([0, 0, .02], 1.0, .02, SHD, "z", 32);
   },
 };
 // @efii_co gift car (Brady, Nov 17; it is his car 3, painted the cars.json white, his car 1 stays his own black #8): cars.json "look": "efii" adds his orange mohawk, fuzzy beard, mirrored shades, nose-to-tail stripe and
@@ -824,7 +860,7 @@ function addGarages() {
     for (const c of cj.cars) { const p = c.ig && paint[c.ig.toLowerCase()]; if (p) { if (c.look) c.lookHex = c.bodyHex; Object.assign(c, p); } }   // Pit Crew self-serve repaints
     if (new URLSearchParams(location.search).get("tiers") === "demo")      // preview only: newest 5 cars wear the tier bodies (first one a Legend), the 6th is a Car PRO
       { ["dragon", "monster", "bus", "f1", "jet"].forEach((k, i) => { const c = cj.cars[i]; if (c) { c.kind = k; c.tier = i ? "body_swap" : "legend"; } }); if (cj.cars[5]) cj.cars[5].tier = "car_pro";
-        ["prop", "mower", "shopcart", "wheelbarrow", "skateboard", "golfcart", "wheelchair"].forEach((k, i) => { const c = cj.cars[6 + i]; if (c) { c.kind = k; c.tier = "legend"; } }); }
+        ["prop", "mower", "shopcart", "wheelbarrow", "skateboard", "golfcart", "wheelchair", "policebox", "floathead"].forEach((k, i) => { const c = cj.cars[6 + i]; if (c) { c.kind = k; c.tier = "legend"; if (k === "policebox") { c.bodyHex = "#1f4a9a"; c.roofHex = "#fff3c4"; } } }); }
     const cars = cj.cars.slice().reverse(), n = cars.length + 1;         // oldest first, plus one empty bay
     // stacked decks so the row never runs past the GARAGES building (110 m) into the clubhouse or pagoda
     const W = 9.6, D = 9, H = 6.6, PER = 12, cols = Math.min(n, PER), FL = Math.ceil(n / PER), x0 = GX - (cols - 1) * W / 2; GCARS.length = 0; GFLOORS = FL;
@@ -933,7 +969,7 @@ controls.addEventListener("start", () => { fly = null; });
 // ---- Victory Museum: gold cars for every winner on the plinths (newest in the centre, past winners left, right, left, right)
 const MUS = { x: 5, y: -50, d: 62 }, WINS = [];
 const GLASS_M = new THREE.MeshLambertMaterial({ color: 0x6f8aa3 }), LIT_M = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const SLOTS = [[MUS.x - 24, MUS.y - 4], [MUS.x + 24, MUS.y - 4], [MUS.x - 38, MUS.y - 4], [MUS.x + 38, MUS.y - 4], [MUS.x + 50, MUS.y - 4], [MUS.x - 50, MUS.y - 4], [MUS.x + 62, MUS.y - 4], [MUS.x - 62, MUS.y - 4]];   // 5th to 8th plinths (Days 7 to 10 videos), same as the videos
+const SLOTS = [[MUS.x - 24, MUS.y - 4], [MUS.x + 24, MUS.y - 4], [MUS.x - 38, MUS.y - 4], [MUS.x + 38, MUS.y - 4], [MUS.x + 50, MUS.y - 4], [MUS.x - 50, MUS.y - 4], [MUS.x + 62, MUS.y - 4], [MUS.x - 62, MUS.y - 4], [MUS.x + 74, MUS.y - 4], [MUS.x - 74, MUS.y - 4], [MUS.x + 86, MUS.y - 4], [MUS.x - 86, MUS.y - 4], [MUS.x + 98, MUS.y - 4], [MUS.x - 98, MUS.y - 4], [MUS.x + 110, MUS.y - 4], [MUS.x - 110, MUS.y - 4], [MUS.x + 122, MUS.y - 4], [MUS.x - 122, MUS.y - 4]];   // past winners Days 2 to 20, oldest first, same spots as the Day 21 map scene
 function goldCar(x, y, k, mat, blk) {
   const g = new THREE.Group();
   const add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.copy(V(px, py, pz)); g.add(o); };
