@@ -733,7 +733,7 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
 <!-- DRAFT Nov 27: the free Weekly Prize Lap -->
 <div class="screen mid" id="sWeekly" hidden>
   <div class="box" style="max-width:640px">
-    <div class="k">Free to enter &middot; no purchase needed</div>
+    <div class="k">$5 entry &middot; 18 and older</div>
     <h2>Weekly Prize Lap</h2>
     <div class="stats">
       <div class="stat"><span class="k">Prize</span><b id="wPrize">--</b></div>
@@ -743,6 +743,7 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
     <p class="small" style="margin:0 0 6px">Speedway Oval. Everyone drives the <b>same stock car</b>, so upgrades and Pit Crew make no difference. The fastest lap of the week (Monday to Sunday, Pacific time) wins. <span id="wRank"></span></p>
     <ol class="wrows" id="wRows"></ol>
     <p class="small" id="wLast" style="margin:0 0 6px"></p>
+    <p class="small" id="wFee" style="margin:0 0 6px">Entry is $5 for the week. Pay it on <a href="https://ko-fi.com/internetmotorspeedway" target="_blank" rel="noopener">Ko-fi</a> and write your @ and the words <b>prize lap</b> in the note. One entry covers every lap you drive this week.</p>
     <button class="check" id="wAge"><i></i>I am 18 or older and I agree to the rules</button>
     <p class="small" style="margin:0 0 8px"><a href="prize_rules.html" target="_blank" rel="noopener">Official rules</a></p>
     <div class="msg" id="wMsg" role="status" style="min-height:0"></div>
@@ -757,7 +758,7 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
       <button class="mcard" id="bRaceGo"><b>Race</b><small>3 laps against the field. Your time goes on the leaderboard.</small></button>
       <button class="mcard" id="bDrivers" disabled><b>Race real drivers</b><small>Line up against real followers and their best laps.</small></button>
       <button class="mcard" id="bPrac" disabled><b>Practice lap</b><small>Just you and the track. Learn the line.</small></button>
-      <button class="mcard" id="bWeekly" hidden style="border-color:#ffcc18"><b>Weekly Prize Lap</b><small id="bWeeklyS">Free to enter. The fastest lap this week wins.</small></button>
+      <button class="mcard" id="bWeekly" hidden style="border-color:#ffcc18"><b>Weekly Prize Lap</b><small id="bWeeklyS">$5 entry. The fastest lap this week wins.</small></button>
       <span id="bPrizeWrap"><button class="prize" id="bPrize" disabled>Prize race</button></span>
     </div>
     <button class="alt" data-close>Back</button>
@@ -3448,14 +3449,15 @@ async function loadWeekly(force) {
   if (!LIVE) { const mine = +store.get("wk:" + wkLocalId() + ":" + me.name) || 0; WK = { on: !FULL, week: wkLocalId(), daysLeft: 8 - (new Date().getDay() || 7), prize: 25, drivers: mine ? 1 : 0, mine, rank: mine ? 1 : 0, rows: mine ? [{ n: me.name, t: mine }] : [], last: null }; return; }
   if (FULL && !WEEKLY_LIVE) return; if (!force && WK && performance.now() - wkAt < 60000) return;
   try { const d = await (await fetch(API + "?a=weekly&n=" + encodeURIComponent(me.name))).json(); WK = d.weekly || null; wkAt = performance.now(); } catch (e) {} }
-function weeklyBtn() { const on = weeklyOn(); $("bWeekly").hidden = !on; if (on) $("bWeeklyS").textContent = "Free to enter. The fastest lap this week wins $" + ((WK && WK.prize) || 25) + "."; }
+function weeklyBtn() { const on = weeklyOn(); $("bWeekly").hidden = !on; if (on) $("bWeeklyS").textContent = "$5 entry. The fastest lap this week wins $" + ((WK && WK.prize) || 25) + "."; }
 $("bRace").addEventListener("click", () => { weeklyBtn(); if (me) loadWeekly().then(weeklyBtn); });
 function drawWeekly() { if (!WK) return; const d = WK.daysLeft;
   $("wPrize").textContent = "$" + WK.prize; $("wEnds").textContent = d <= 1 ? "Tonight" : d + " days"; $("wMine").textContent = WK.mine ? fmt(WK.mine) : "--";
   $("wRank").textContent = WK.rank ? "You are #" + WK.rank + " of " + WK.drivers + " this week." : WK.drivers ? WK.drivers + (WK.drivers === 1 ? " driver has" : " drivers have") + " set a lap this week." : "Nobody has set a lap yet this week. Be the first.";
   $("wRows").innerHTML = WK.rows.slice(0, 10).map((r, i) => "<li" + (r.n === me.name ? " class='me'" : "") + "><i>" + (i + 1) + "</i><b>@" + esc(r.n) + "</b><span>" + fmt(r.t) + "</span></li>").join("");
   $("wLast").textContent = WK.last ? "Last week: @" + WK.last.n + " won with " + fmt(WK.last.t) + "." : "";
-  $("wAge").classList.toggle("on", wkAge); $("wGo").disabled = !wkAge; }
+  $("wAge").classList.toggle("on", wkAge); const wPaid = !LIVE || !WK.fee || !!WK.paid;      // Brady, Nov 30: $5 entry, paid on Ko-fi with the @ and "prize lap" in the note. The test page has no server, so it counts as paid there.
+  $("wGo").disabled = !wkAge || !wPaid; $("wGo").textContent = wPaid ? "Drive for the prize" : "Pay the $5 entry first"; $("wFee").hidden = LIVE && !WK.fee; if (LIVE && WK.fee && WK.paid) $("wFee").textContent = "Your $" + WK.fee + " entry for this week is in. Drive as many laps as you like."; }
 async function openWeekly() { only("sWeekly"); $("wMsg").textContent = ""; drawWeekly(); await loadWeekly(true); if (cur === "sWeekly") drawWeekly(); }
 $("bWeekly").onclick = openWeekly;
 $("wAge").onclick = () => { wkAge = !wkAge; drawWeekly(); };
