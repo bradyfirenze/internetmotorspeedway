@@ -2645,6 +2645,9 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Race"], DAYN = ["Monday
 // a day with no card still has something on: a team day (small bonus) or a practice you can drive or simulate
 const DAYA = [["Team debrief", "The crew walks through last week over coffee. You leave with a clearer head.", { me: 2 }], ["Shop day", "The crew strips the kart down and cleans every part. You bring lunch.", { tm: 2 }], ["Practice"], ["Practice"], ["Sponsor day", "You shake hands and sign a few hats at the tire shop.", { fans: 2 }], ["Final practice"]];
 // the kart season: 5 races and then the Kart Cup in week 6 (Brady, Nov 20: a season has to be long enough to remember). Races are 5 laps with the pit stop after lap 3.
+// DRAFT (Brady, Nov 30: "Both"): harder story mode, test page only. Choices cost more mood, moods slip each week, crew and league cost more, rivals are quicker, a sour crew pits slower.
+const hardOn = () => !LITE && !FULL && !LIVE, HMOOD = ["me", "tm", "m", "o"];
+const hardFx = d => { if (!hardOn() || !d) return d; const r = Object.assign({}, d); for (const k of HMOOD) if (r[k]) r[k] = r[k] > 0 ? Math.max(1, Math.round(r[k] * .6)) : Math.round(r[k] * 1.4); return r; };
 const PRAC_MS = 34500, PIT_LAP = 3, PIT_BOT = 4.4, KWEEKS = 6, KLAPS = 5;
 // ---------- the car season (DRAFT Nov 21, Brady: karts are free, the real season is Pit Crew and has to be long).
 // Finish a kart season in the top 3 and a car team calls. Cars: 20 on the track, the big tracks in turn, 18 race weeks, the last one is the Speedway Cup.
@@ -2657,7 +2660,7 @@ const CPRAC = { oval: 37500, desert: 56000, banked: 30000 };      // practice la
 // the other 19 drivers, quickest first. The five kart rivals moved up too.
 const CRIV = ["Cole Maddox", "Jo Ramirez", "Dale Pruitt", "Nina Okafor", "Rex Halloran", "Marisol Vega", "Tuck Bailey", "Gus Lindqvist", "Anika Rao", "Buck Tanner", "Sienna Cho", "Hollis Grant", "Wes Calloway", "Teo Marchetti", "Ruby Kowalski", "Dex Arroyo", "Lorna Whitfield", "Mack Dupree", "Ivy Castellano"];
 const CAR_LIVE = true;      // Brady opened the Stock Car League to everyone on Nov 26. false = only the admin test accounts get the call to move up to cars. true = every driver who finishes top 3 in karts.
-const isCar = c => !!c && c.tier === "car", cPracMs = c => isCar(c) ? CPRAC[cTrk(c.wk)[0]] : PRAC_MS, cTitles = c => (c.champ || 0) + (c.cchamp || 0);
+const isCar = c => !!c && c.tier === "car", cPracMs = c => Math.round((isCar(c) ? CPRAC[cTrk(c.wk)[0]] : PRAC_MS) * (hardOn() ? .985 : 1) / 100) * 100, cTitles = c => (c.champ || 0) + (c.cchamp || 0);
 const goCrew = () => { ev("tap_crew"); location.href = MONEY.crew.url + "?u=" + encodeURIComponent(me.name); };
 const UPC = [2, 3, 4, 6], RACEPAY = [5, 4, 3, 1, 1, 1], TRIAL_MS = 33500, SIGN_PAY = 15;
 // story points: every race pays the whole field by place (double in the cup race), and each choice you make adds a couple more
@@ -2971,7 +2974,8 @@ const ONE = { nut: [{ m: -10 }, { o: -6 }], ptire: [{ m: -10 }, { o: -6 }], wed:
 // Brady, Nov 25: a choice is about ONE subject where it can be: one answer lifts them, the other lets them down. Credits ride along as the price or the pay.
 // Cards with no such subject stay an either-or between two good things (help the crew or help the kids).
 const SUBJ = ["me", "tm", "m", "o", "fans"];
-function cOne(k, w) { const A = k.a[1], B = k.b[1], e = k[w][1]; let b = null;
+const cOne = (k, w) => hardFx(cOne0(k, w));
+function cOne0(k, w) { const A = k.a[1], B = k.b[1], e = k[w][1]; let b = null;
   for (const s of SUBJ) if ((A[s] || 0) * (B[s] || 0) < 0 && (!b || Math.abs(A[s]) + Math.abs(B[s]) > Math.abs(A[b]) + Math.abs(B[b]))) b = s;
   if (b) { const r = {}; r[b] = e[b]; if (e.cr) r.cr = e.cr; return r; }
   const o = ONE[k.id]; if (o) return o[w === "a" ? 0 : 1];
@@ -3003,7 +3007,7 @@ function cUpPick() { const c = CAREER.c, P = PARTS(c), what = isCar(c) ? "car" :
   $("uList").innerHTML = P.map(([k, n, w]) => { const full = (c[k] || 0) >= pMax(c, k), v = pPct(c, k); return "<button class='ucard' data-p='" + k + "'" + (full ? " disabled" : "") + "><b>" + n + "</b><small>" + w + "</small>" + cPBar(c, k, !full) + "<em>" + (full ? "Maxed at " + v + "%" : v + "% → " + (v + PSTEP) + "%") + "</em><small>This " + what + " tops out at " + pSpec(c, k)[1] + "%</small></button>"; }).join(""); only("sUp"); }
 $("uList").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const c = CAREER.c; c[b.dataset.p] = (c[b.dataset.p] || 0) + 1; c.upp = 0; cSave(); carShow(); };
 // crew contracts: stars set the price. Every contract ends with the season.
-const CCOST = [0, 2, 4, 7, 11, 16], cPay = (c, sk) => CCOST[sk || 2] * cLg(c), KLEAGUE = 25, CSPON = 10, cLg = c => isCar(c) ? 2 : 1, ROOK = [["Sam", "Gil"], ["Pat", "Ines"], ["Lou", "Theo"]];
+const CCOST = [0, 2, 4, 7, 11, 16], cPay = (c, sk) => Math.round(CCOST[sk || 2] * cLg(c) * (hardOn() ? 1.5 : 1)), KLG = () => hardOn() ? 35 : 25, CSPON = 10, cLg = c => isCar(c) ? 2 : 1, ROOK = [["Sam", "Gil"], ["Pat", "Ines"], ["Lou", "Theo"]];
 // the front office: facilities, crew and morale are what credits buy
 const FAC = [["trn", "Simulator", "More grip in the corners"], ["shop", "Workshop", "Faster pit stops"], ["fz", "Fan zone", "More fans after every race"]];
 const fCost = (c, k) => UPC[c[k] || 0] || 0, bonusCost = c => isCar(c) ? 2 : 1;
@@ -3221,7 +3225,8 @@ function cRaceDone(p, tag, ord) { const c = CAREER.c, car = isCar(c), N = car ? 
     return cPanel({ kk: "Cup race", h: (p === 1 ? "You won the race" : "P" + p + of) + (tag || ""), p: txt + (won ? " And that does it. The points are yours. So is the " + cupName + "." : " The " + cupName + " goes to " + top + " this year. You finished P" + pos + " in the season."), d: Object.assign(d, { ptsAt: pts }), wk, sn, res: res0, tab, fn: () => won ? cChamp(sn, pts) : carShow() }); }
   if (!car && wk >= 3 && p <= 2 && !c.signed) { c.signed = 1; c.hire = 1; c.cr += SIGN_PAY; d.cr += SIGN_PAY; txt += " A man in a tire shop jacket is waiting by your trailer. He signs you on the spot: " + SIGN_PAY + " more credits. Now you can hire."; }
   else if (!car && wk >= 3 && !c.signed) txt += " A top 2 finish gets you the sponsor's phone call.";
-  c.wk++; c.day = 0; c.ev = null; cSave(); if (myCar && myCar.userData.lv !== cLevel()) carKart();
+  c.wk++; c.day = 0; c.ev = null; if (hardOn()) { c.me = clamp(c.me - 3, 0, 100); for (const m of c.crew) m.m = clamp(m.m - 3, 0, 100); }      // DRAFT: moods slip a little every week
+  cSave(); if (myCar && myCar.userData.lv !== cLevel()) carKart();
   cPanel({ h: (p === 1 ? "You won" : "P" + p + of) + (tag || ""), p: txt, d, wk, fn: carShow }); }
 // the off season (Brady, Nov 24): credits decide what comes next. Buy into the next league (it comes with that league's car) and extend the crew you want to keep.
 // The prices are set so a normal season does not pay for both the league and a strong crew.
@@ -3230,13 +3235,13 @@ function cOff() { const c = CAREER.c, l = c.ls || {}, car = isCar(c), open = !ca
   const P = PARTS(c), bars = t => P.map(([k, n]) => "<span><b>" + n + "<em>" + PSPEC[t][t === "car" && k === "kart" ? "car" : k][1] + "%</em></b><i class='pbar'><u style='width:" + PSPEC[t][t === "car" && k === "kart" ? "car" : k][1] + "%'></u></i></span>").join("");
   const next = "<h3>Next season</h3>" + (car ? "<p class='small'>Stock Car League, season " + c.csn + ". Your car and everything you earned for it come with you.</p>"
     : "<div class='lcard" + (c.join ? " on" : "") + "'><b>Stock Car League</b><small>20 cars, the big tracks, " + CWEEKS + " races. Comes with the league's stock car.</small><div class='oparts'>" + bars("car") + "</div><small>How far that car can go</small>" +
-      (!open ? "<button disabled>Opens soon</button>" : c.join ? "<button disabled>Joined ✓</button>" : mem ? "<button data-j='1'" + (c.cr < KLEAGUE ? " disabled" : "") + ">Join · " + cCr(KLEAGUE) + "</button>" : "<button data-j='crew'>Pit Crew league · see the Pit Crew</button>") + "</div>" +
+      (!open ? "<button disabled>Opens soon</button>" : c.join ? "<button disabled>Joined ✓</button>" : mem ? "<button data-j='1'" + (c.cr < KLG() ? " disabled" : "") + ">Join · " + cCr(KLG()) + "</button>" : "<button data-j='crew'>Pit Crew league · see the Pit Crew</button>") + "</div>" +
       "<div class='lcard" + (c.join ? "" : " on") + "'><b>Kart League</b><small>Free. Your kart keeps its upgrades.</small><div class='oparts'>" + bars("kart") + "</div><small>How far a kart can go</small></div>");
   const crew = "<h3>Crew contracts</h3><p class='small' style='margin:0 0 3px'>Every contract ends with the season. Extend who you want to keep. More stars cost more. Anyone you let go is replaced by a 1 star rookie.</p>" +
     c.crew.map((m, i) => "<div class='orow'><span class='omood'>" + cFace(m.m, 26) + "<span><b>" + esc(m.n) + " " + cStars(m.sk || 2) + "</b><small>" + esc(m.r) + " · " + ROLEW[i] + "</small></span></span>" + (m.ext ? "<button disabled>Signed ✓</button>" : "<button data-x='" + i + "'" + (cPay(c, m.sk) > c.cr ? " disabled" : "") + ">Extend · " + cCr(cPay(c, m.sk)) + "</button>") + "</div>").join("");
   $("offBody").innerHTML = "<div class='ocol'>" + next + "</div><div class='ocol'>" + crew + "</div>"; $("offGo").textContent = c.join ? "Start in the Stock Car League" : "Start season " + c.sn; only("sOff"); }
 $("offBody").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const c = CAREER.c, t = b.dataset;
-  if (t.j === "crew") return goCrew(); if (t.j) { c.cr -= KLEAGUE; c.join = 1; } else if (t.x) { const m = c.crew[+t.x]; c.cr -= cPay(c, m.sk); m.ext = 1; } else return;
+  if (t.j === "crew") return goCrew(); if (t.j) { c.cr -= KLG(); c.join = 1; } else if (t.x) { const m = c.crew[+t.x]; c.cr -= cPay(c, m.sk); m.ext = 1; } else return;
   cSave(); cOff(); };
 $("offGo").onclick = () => { const c = CAREER.c; c.crew = c.crew.map((m, i) => { if (m.ext) { delete m.ext; return m; } return { n: ROOK[i][ROOK[i][0] === m.n ? 1 : 0], r: ROLES[i], m: 55, sk: 1 }; });
   c.off = 0; const j = c.join; c.join = 0; cSave(); if (j) return cMoveUp();
@@ -3264,14 +3269,14 @@ function carGo() {
   const c0 = CAREER.c, s = c0.st === "trial" ? { t: "trial", ms: TRIAL_MS } : c0.day < 6 ? { t: "prac", ms: cPracMs(c0) } : { t: "race" }; CAREER.run = s; CAREER.pit = 0; CAREER.pitted = 0; kartChamp(false);
   if (isCar(c0)) {      // car season: your race car, the normal 19 other cars, this week's track
     VF = 30; BL = 5.5; BW = 2.7; if (CAREER.bots0) { for (const b of bots) b.mesh.visible = false; bots.splice(0); bots.push(...CAREER.bots0); CAREER.bots0 = null; }
-    const t = cTrk(c0.wk); setTrack(t[0]); setNight(!!t[1]); makeBots(); const up = 1 + clamp((c0.csn || 1) - 2, 0, 4) * .004;      // from the third car season on the field gets a little quicker each year
+    const t = cTrk(c0.wk); setTrack(t[0]); setNight(!!t[1]); makeBots(); const up = hardOn() ? 1.01 + clamp((c0.csn || 1) - 1, 0, 5) * .008 : 1 + clamp((c0.csn || 1) - 2, 0, 4) * .004;      // from the third car season on the field gets a little quicker each year
     for (const b of bots) { if (!b.v0) b.v0 = [b.vmax, b.grip, b.acc]; const form = s.t === "race" ? up * (1 + (Math.random() - .5) * .03) : up; b.vmax = b.v0[0] * form; b.grip = b.v0[1] * form; b.acc = b.v0[2] * form; b.pit = 0; }      // every driver has good days and bad days, so the same car does not win every week
     RACE_LAPS = s.t === "race" ? CLAPS : 3; startRun(s.t === "race" ? "race" : "practice"); ghost = null; return; }
   VF = 12; BL = 3.4; BW = 2.1;
   if (TRK !== "kart") setTrack("kart");
   if (!CAREER.kb) { CAREER.kb = []; const cols = ["#e04b4b", "#2b5fd0", "#2fae6a", "#ff7a1a", "#9b59d0"], hel = ["#f3f3f3", "#f2c230", "#16171b", "#f3f3f3", "#f2c230"];
     for (let i = 0; i < 5; i++) { const t = i / 4, L = a => a[0] + (a[1] - a[0]) * t, b = { i, mesh: kartMesh(cols[i], hel[i], cols[i], 0, cols[i]), vmax: L(KBOT.vmax), grip: L(KBOT.grip), acc: L(KBOT.acc), base: (i % 3 - 1) * 27, s: 0, d: 0, dOff: 0, v: 0, fin: null, wait: 0 }; b.mesh.visible = false; scene.add(b.mesh); CAREER.kb.push(b); } }
-  { const up = 1 + Math.min(c0.sn - 1, 6) * .005; for (const b of CAREER.kb) { const t = b.i / 4, L = a => (a[0] + (a[1] - a[0]) * t) * up; b.vmax = L(KBOT.vmax); b.grip = L(KBOT.grip); b.acc = L(KBOT.acc); } }      // the other karts get half a percent quicker each season, up to 3 percent
+  { const up = hardOn() ? 1.01 + Math.min(c0.sn - 1, 6) * .01 : 1 + Math.min(c0.sn - 1, 6) * .005; for (const b of CAREER.kb) { const t = b.i / 4, L = a => (a[0] + (a[1] - a[0]) * t) * up; b.vmax = L(KBOT.vmax); b.grip = L(KBOT.grip); b.acc = L(KBOT.acc); } }      // the other karts get half a percent quicker each season, up to 3 percent
   RACE_LAPS = s.t === "race" ? KLAPS : 3;
   if (!CAREER.bots0) { CAREER.bots0 = bots.splice(0); for (const b of CAREER.bots0) b.mesh.visible = false; bots.push(...CAREER.kb); }
   startRun(s.t === "race" ? "race" : "practice"); ghost = null; kartPose(myCar, true); for (const b of bots) { kartPose(b.mesh, true); b.pit = 0; }
@@ -3283,7 +3288,7 @@ function carLap(ms) { const s = CAREER.run; if (!s) return; if (s.t === "trial" 
 // the pit stop: at the end of lap 2 every kart stops. The screen fades to black, your crew works, and it fades back in.
 // A happy crew is quicker (3.0 s at best, 6.0 s at worst). The other karts all take 4.4 s.
 const pitEl = document.createElement("div"); pitEl.id = "cPit"; document.body.appendChild(pitEl);
-function carPit() { const c = CAREER.c, T = +Math.max(2.2, 3 + (100 - cTeam(c)) / 100 * 3 - cSk(c, 0) * .3 - (cSk(c, 1) + cSk(c, 2)) * .1 - (c.shop || 0) * .2).toFixed(1); CAREER.pit = CAREER.pitT = T; CAREER.pitted = 1; car.v = 0;
+function carPit() { const c = CAREER.c, T = +Math.max(2.2, 3 + (100 - cTeam(c)) / 100 * (hardOn() ? 4.5 : 3) - cSk(c, 0) * .3 - (cSk(c, 1) + cSk(c, 2)) * .1 - (c.shop || 0) * .2).toFixed(1); CAREER.pit = CAREER.pitT = T; CAREER.pitted = 1; car.v = 0;
   if (isCar(c)) for (const b of bots) b.wait = Math.max(b.wait, 0) + PIT_BOT;      // car seasons: the field takes its stop at the same moment, wherever each car is, so nobody piles up on the line
   pitEl.innerHTML = "Pitting<small>" + esc(c.crew.map(m => m.n).join(", ").replace(/, ([^,]*)$/, " and $1")) + " are on it</small>"; pitEl.classList.add("on"); }
 function carPitStep(dt) { if (kind !== "race") return false;
