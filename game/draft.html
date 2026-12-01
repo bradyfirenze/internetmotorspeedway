@@ -3419,7 +3419,7 @@ async function carClaimGo() { const m = $("clMsg"), who = $("clEmail").value.tri
 
 // ---------- DRAFT (Brady via HOME, Nov 27): earn your own car, and the free Weekly Prize Lap. Both are OFF on the live game until Brady says go.
 // Two locks each: the switch here, and the server's own switch (Settings tab: car_earn_on, weekly_on). The server needs v18 (game-backend/Code_DRAFT_v18_earn_weekly.gs).
-const EARN_LIVE = true, WEEKLY_LIVE = false;      // Brady, Nov 30 (Decisions tab): earn your own car is live. Weekly prize lap still off.
+const EARN_LIVE = true, WEEKLY_LIVE = true;      // Brady, Nov 30 (Decisions tab): earn your own car is live. Dec 1 (question card): weekly prize lap on, $5 entry.
 // --- earn your own car (Brady, Nov 27: "50 points don't necessarily mean 50 races"): car points come from how you finish.
 // P1 = 5, P2 = 4, P3 = 3, top 10 = 2, any other finish = 1, and +2 when you beat your own best lap in that race. Pit Crew earns double.
 // At 50 the normal car builder opens (colors and a number).
@@ -3477,7 +3477,7 @@ function wkResult() {
   $("rKind").textContent = "Weekly Prize Lap"; $("rPosBox").hidden = true; $("bAgain").textContent = "Go again"; $("bSave").hidden = true;
   const mine = (WK && WK.mine) || +store.get(wkKey()) || 0, m = $("rMsg"); m.className = wkBad ? "msg bad" : "msg good";
   $("rHead").textContent = !runBest ? "No full lap yet" : mine && runBest <= mine ? "Your best prize lap this week" : "Back in the pits";
-  m.textContent = wkBad ? (wkBad === "net" ? "Your lap didn't reach the server. Check your signal and go again." : wkBad === "off" ? "The Weekly Prize Lap is closed right now." : "The server couldn't confirm that lap, so it doesn't count. Go again.")
+  m.textContent = wkBad ? (wkBad === "fee" ? "No $5 entry found for you this week, so this lap did not count. Pay on Ko-fi with your @ and the words prize lap in the note." : wkBad === "net" ? "Your lap didn't reach the server. Check your signal and go again." : wkBad === "off" ? "The Weekly Prize Lap is closed right now." : "The server couldn't confirm that lap, so it doesn't count. Go again.")
     : !mine ? "Cross the line, go all the way around and cross it again to set a prize lap." : "This week: " + fmt(mine) + (WK && WK.rank ? " · #" + WK.rank + " of " + WK.drivers : "") + ". Stock car, same for everyone.";
   wkBad = ""; }
 
