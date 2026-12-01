@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 22,
+   "name": "_kilts_03",
+   "track": "How the Grinch Stole Christmas Motor Speedway",
+   "date": "Nov 30, 2026",
+   "cars": 28132,
+   "img": "museum/day22.jpg"
+  },
+  {
    "day": 21,
    "name": "za3tar481",
    "track": "Dolly Parton Motor Speedway",
