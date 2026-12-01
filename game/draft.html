@@ -1520,7 +1520,9 @@ async function srv(body) {       // one call to the server. Every answer carries
   const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ n: me.name, ...body }) }), d = await r.json();
   if (d.me) { SV = d.me; svAt = performance.now(); syncSV(); } return d;
 }
-async function loadSV() { try { const d = await (await fetch(API + "?a=me&n=" + encodeURIComponent(me.name))).json(); if (d.ok) { SV = d.me; svAt = performance.now(); svDown = false; return true; } } catch (e) {} svDown = true; return false; }
+async function loadSV() { try { const d = await (await fetch(API + "?a=me&n=" + encodeURIComponent(me.name))).json(); if (d.ok) { SV = d.me; svAt = performance.now(); svDown = false;
+    { const ob = +store.get("best:" + String(me.name)) || 0; if (SV.best > 0 && (!ob || SV.best < ob)) { store.set("best:" + String(me.name), SV.best); store.set("saved:" + String(me.name), SV.best); if (SV.rank) store.set("rank:" + String(me.name), SV.rank); try { if (cur === "sGarage") fillGarage(); } catch (e) {} } }      // Dec 1 (Tony, @tonedawg9): the server keeps every saved Speedway Oval lap. Bring it back on a new phone or browser, so the garage never says "none yet" to a driver who has a time.
+    return true; } } catch (e) {} svDown = true; return false; }
 function syncSV() {              // copy the server's cars and upgrades into the game, keeping the same objects so the car on screen follows
   if (!CARS[0]) return;
   for (let i = 0; i < 3; i++) { const c = SV.cars[i];
@@ -1756,7 +1758,9 @@ function crewCta(cs) { const b = $("bCrew"); if (member()) { b.className = "crew
 const TRKN = { "": "Speedway Oval", "desert:": DES_NAME, "banked:": "Banked Oval", "jumps:": "Jump Oval" };
 function gChip() { const el = $("gTrk"); let k = TK(), t = +store.get("race:" + k + me.name) || 0;
   if (!t) for (const o of ["", "banked:", "desert:"]) { const x = +store.get("race:" + o + me.name) || 0; if (x && (!t || x < t)) { t = x; k = o; } }
-  const rk = +store.get("rrank:" + k + me.name) || 0; $("gBest").textContent = t ? fmt(t) : "None yet"; $("gRank").textContent = rk ? "P" + rk : "--";
+  let lap = false; if (!t) { const x = +store.get("best:" + String(me.name)) || 0; if (x) { t = x; k = ""; lap = true; } }      // Dec 1 (Tony): no 3 lap race yet but a saved Speedway Oval lap? Show the lap and its place, never "None yet"
+  if ($("gBest").previousSibling) $("gBest").previousSibling.textContent = lap ? "Best lap" : "Best race";
+  const rk = +store.get((lap ? "rank:" : "rrank:") + k + String(me.name)) || 0; $("gBest").textContent = t ? fmt(t) : "None yet"; $("gRank").textContent = rk ? "P" + rk : "--";
   $("gRank").parentNode.hidden = !rk; el.hidden = !t; el.textContent = t ? TRKN[k] : ""; }
 // My Career is a hero button now: it says where your career stands
 function storyLine() { let c = null; try { c = JSON.parse(store.get("career:" + me.name) || "null"); } catch (e) {}
