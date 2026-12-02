@@ -3421,6 +3421,7 @@ async function carClaimGo() { const m = $("clMsg"), who = $("clEmail").value.tri
   if (who.length < 2) { m.className = "msg bad"; m.textContent = "Type the Ko-fi name or the email you paid with."; return; }
   m.textContent = "Checking our records..."; $("clGo").disabled = true; let d = {}; try { d = await srv({ a: "carclaim", pin: pinMem, who }); } catch (x) {} $("clGo").disabled = false;
   if (d.ok && SV.carOrder) { $("clEmail").value = ""; fillGarage(); show("sGarage"); return ask("Custom car", "Found it", "Your payment is linked to @" + me.name + ". Tap the yellow Build it now button in your garage.", "Let's go", () => show("sGarage")); }
+  if (d.why === "built") { m.className = "msg good"; m.textContent = "Good news: your custom car is already built and on @" + me.name + ". There is nothing left to claim. Go back and it is in your garage."; return; }
   m.className = "msg bad";
   m.textContent = d.why === "none" ? "No paid car found under that name or email. Check the spelling, or DM @internetmotorspeedway." : d.why === "taken" ? "That payment is already linked to another driver. DM @internetmotorspeedway and we'll sort it out." : d.why === "wait" ? "Too many tries. Wait an hour, or DM @internetmotorspeedway." : d.why === "pin" ? "Wrong PIN. Go back and try again." : "Couldn't check. Check your signal and try again."; }
 
