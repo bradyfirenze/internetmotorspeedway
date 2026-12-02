@@ -117,7 +117,7 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbwsMLdBQJagXvjV6hghdy0
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const fmt = ms => { const s = ms / 1000; return s >= 60 ? Math.floor(s / 60) + ":" + (s % 60).toFixed(2).padStart(5, "0") : s.toFixed(2); };
-let ROWS = [], TOTAL = 0, PAINT = {}, CUSTOM = {}, which = "open";
+let ROWS = [], STOCK = null, TOTAL = 0, PAINT = {}, CUSTOM = {}, which = "open";
 
 function paint(n) {
   const c = CUSTOM[n]; if (c) return [c.bodyHex, c.roofHex || c.bodyHex];
@@ -131,7 +131,7 @@ const lvl = up => up ? '<span class="lvl up">Upgrade level ' + up + '</span>' : 
 const link = (n, cls) => '<a class="name ' + (cls || "") + '" href="https://instagram.com/' + encodeURIComponent(n) + '" target="_blank" rel="noopener">@' + esc(n) + '</a>';
 
 function draw() {
-  const rows = (which === "stock" ? ROWS.filter(r => !r.up) : ROWS).slice(0, 10), B = $("board");
+  const rows = (which === "stock" ? (STOCK || ROWS).filter(r => !r.up) : ROWS).slice(0, 10), B = $("board");
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.b === which)));
   if (!rows.length) { B.innerHTML = '<p class="empty">No laps on this board yet. Be the first.</p>'; return; }
   const p1 = rows[0], gap = r => "+" + ((r.t - p1.t) / 1000).toFixed(3);
@@ -158,6 +158,7 @@ async function load() {
     ROWS = d.rows || []; TOTAL = d.total || ROWS.length;
     $("meta").textContent = TOTAL.toLocaleString() + (TOTAL === 1 ? " driver has" : " drivers have") + " set a lap. Only 10 make the board.";
     draw();
+    fetch(ENDPOINT + "?stock=1", { cache: "no-store" }).then(r => r.json()).then(s => { if (s.ok && s.rows) { STOCK = s.rows; if (which === "stock") draw(); } }).catch(() => {});      // the stock board is its own ranking, not just the stock cars inside the overall top 100
   } catch (e) { $("meta").textContent = "Couldn't load the board. Refresh to try again."; }
 }
 Promise.all([

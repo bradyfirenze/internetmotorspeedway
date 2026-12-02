@@ -619,6 +619,7 @@ button.crew { background: #062a30; color: #6ff3ff; border: 1px solid rgba(41,240
     <div class="k" id="bK">Fastest saved laps</div>
     <h2>Leaderboard</h2>
     <div class="two" style="grid-template-columns:1fr 1fr 1.25fr;margin-bottom:8px"><div id="bSeg" style="display:contents"><button data-m="race">3 lap race</button><button class="alt" data-m="lap">Fastest lap</button></div><button class="alt" id="bBTrk" style="color:var(--yel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Track</button></div>
+    <div class="two" id="bStk" style="margin-bottom:8px"><button data-s="0" style="min-height:0;padding:6px 0;font-size:13px">All cars</button><button class="alt" data-s="1" style="min-height:0;padding:6px 0;font-size:13px">Stock only</button></div>
     <div class="msg" id="bMsg" role="status"></div>
     <div class="list" id="bList"></div>
     <button class="alt" data-close>Back</button>
@@ -1437,10 +1438,10 @@ function drawBoard(rows) {
 }
 async function openBoard() {
   only("sBoard");
-  const m = $("bMsg"), rc = bMode === "race"; m.className = "msg"; $("bList").innerHTML = ""; $("bK").textContent = rc ? "Fastest " + RACE_LAPS + " lap races" : "Fastest saved laps"; for (const x of $("bSeg").children) x.className = x.dataset.m === bMode ? "" : "alt"; $("bBTrk").textContent = (TRK === "desert" ? DES_NAME : TRK === "banked" ? BNK_NAME : "Speedway Oval") + " ▸"; $("bBTrk").hidden = LITE;
+  const m = $("bMsg"), rc = bMode === "race"; m.className = "msg"; $("bList").innerHTML = ""; $("bK").textContent = rc ? "Fastest " + RACE_LAPS + " lap races" : "Fastest saved laps"; for (const x of $("bSeg").children) x.className = x.dataset.m === bMode ? "" : "alt"; for (const x of $("bStk").children) x.className = (x.dataset.s === "1") === bStock ? "" : "alt"; $("bBTrk").textContent = (TRK === "desert" ? DES_NAME : TRK === "banked" ? BNK_NAME : "Speedway Oval") + " ▸"; $("bBTrk").hidden = LITE;
   if (!ENDPOINT) { m.textContent = "The shared leaderboard isn't switched on yet. These are the times saved on this phone."; const b = me && +store.get((rc ? "race:" : "saved:") + TK() + me.name); drawBoard(b ? [{ n: me.name, t: b, up: upTotal() }] : []); return; }
   m.textContent = "Loading...";
-  try { const d = rc ? await (await fetch(API + "?a=races" + (TRK !== "oval" ? "&k=" + TRK : ""))).json() : await api(); if (rc !== (bMode === "race")) return; m.textContent = d.total > d.rows.length ? "Top " + d.rows.length + " of " + d.total + " drivers" : d.total + (d.total === 1 ? " driver" : " drivers") + " so far"; drawBoard(d.rows); const i = me ? d.rows.findIndex(r => r.n === me.name) : -1; if (i >= 0) { store.set((rc ? "rrank:" : "rank:") + TK() + me.name, i + 1); if (rc) store.set("race:" + TK() + me.name, d.rows[i].t); } }
+  try { const st = bStock, d = rc || st ? await (await fetch(API + (rc ? "?a=races" : "?a=") + (st ? "&stock=1" : "") + (TRK !== "oval" ? "&k=" + TRK : ""))).json() : await api(); if (rc !== (bMode === "race") || st !== bStock) return; if (st) d.rows = d.rows.filter(r => !r.up); m.textContent = st ? (d.total > d.rows.length ? "Top " + d.rows.length + " of " + d.total + " stock cars" : d.rows.length + (d.rows.length === 1 ? " stock car" : " stock cars") + " so far") + ". No upgrades." : d.total > d.rows.length ? "Top " + d.rows.length + " of " + d.total + " drivers" : d.total + (d.total === 1 ? " driver" : " drivers") + " so far"; drawBoard(d.rows); const i = me ? d.rows.findIndex(r => r.n === me.name) : -1; if (i >= 0 && !st) { store.set((rc ? "rrank:" : "rank:") + TK() + me.name, i + 1); if (rc) store.set("race:" + TK() + me.name, d.rows[i].t); } }
   catch (e) { m.className = "msg bad"; m.textContent = "Couldn't load the leaderboard. Try again in a bit."; }
 }
 $("bBoard").onclick = openBoard; $("bBoard2").onclick = openBoard;
@@ -1560,6 +1561,8 @@ async function raceMine() { if (!LIVE || !me) return; const k = TK() + me.name; 
     if (i >= 0) { store.set("race:" + k, d.rows[i].t); store.set("rrank:" + k, i + 1); if (cur === "sGarage") fillGarage(); } } catch (e) {} }
 let bMode = "race";      // Brady, Nov 22: the leaderboard is about the fastest 3 lap race. Fastest lap is the second tab.
 $("bSeg").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.m === bMode) return; bMode = b.dataset.m; openBoard(); };
+let bStock = false;      // Brady, Dec 1: "Stock only" shows just the times set with no upgrades, so stock cars get their own ranking.
+$("bStk").onclick = e => { const b = e.target.closest("button"); if (!b || (b.dataset.s === "1") === bStock) return; bStock = b.dataset.s === "1"; openBoard(); };
 const crTxt = n => n.toLocaleString("en-US") + " credits";
 let cur = "sGate", pinOK = false, nudged = false, pitSel = 0, pitPrev = false, pitH = 0, night = false, gKind = "drivers", runTotal = 0, boardAt = 0, boardRows = null, DATA = null;
 const only = id => { if (id === "sGarage") ev("garage", null, true); cur = id; for (const s of screens) $(s).hidden = s !== id; };
