@@ -170,7 +170,7 @@ function find() {
     d.innerHTML = '<div class="pl"></div><div class="nm"></div><div class="of"></div>';
     d.querySelector(".pl").textContent = exact.place === "DNF" ? "DNF" : ordinal(exact.place);
     d.querySelector(".nm").textContent = "@" + exact.name;
-    d.querySelector(".of").textContent = exact.place === "DNF" ? (exact.note || "Caught in the crash.") + " Better luck next race." : "out of " + data.cars.toLocaleString() + " cars at " + data.track;
+    d.querySelector(".of").textContent = exact.place === "DNF" ? (exact.note || "Caught in the crash.") + " Better luck next race." : (+exact.place > data.cars ? "at " + data.track : "out of " + data.cars.toLocaleString() + " cars at " + data.track);
     out.appendChild(d);
     if (window.IMS_SHARE && typeof exact.place === "number") window.IMS_SHARE(d, exact.name, exact.place, data.day, data.track);   // top 10 story card
   } else {
