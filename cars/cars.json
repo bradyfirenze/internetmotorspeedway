@@ -2,6 +2,10 @@
   "frames": 36,
   "cover": 4,
   "cars": [
+    {"ig": "benny.paydon", "num": "", "body": "Dark blue", "roof": "Black", "bodyHex": "#0b2f8a", "roofHex": "#141416", "since": "2026-12-01"},
+    {"ig": "615_austinwhitaker19", "num": "77", "body": "Black", "roof": "Maroon", "bodyHex": "#141416", "roofHex": "#7a1a22", "since": "2026-12-01"},
+    {"ig": "duffman9900", "num": "24", "body": "Red", "roof": "Navy blue", "bodyHex": "#e83030", "roofHex": "#1f3a8a", "since": "2026-12-01"},
+    {"ig": "snapper.62", "num": "", "body": "Maroon", "roof": "Orange", "bodyHex": "#7a1a22", "roofHex": "#ff8900", "since": "2026-12-01"},
     {"ig": "camolane", "num": "", "body": "Dark green", "roof": "Hot pink", "bodyHex": "#1f5c2e", "roofHex": "#ff2d95", "since": "2026-11-24", "tier": "body_swap", "kinds": ["monster", "bus", "f1"]},
     {"ig": "weals_123", "num": "", "body": "Battleship gray", "roof": "Orange trim", "bodyHex": "#b3b8be", "roofHex": "#ff6a00", "since": "2026-11-23", "tier": "legend", "kind": "carrier"},
     {"ig": "cornflakeeee", "num": "71", "body": "Dark green", "roof": "White", "bodyHex": "#1f5c2e", "roofHex": "#f2f2f2", "since": "2026-11-22", "tier": "legend", "kind": "bus"},
