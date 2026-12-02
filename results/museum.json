@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 23,
+   "name": "drinkpland",
+   "track": "Kyle Larson Motor Speedway",
+   "date": "Nov 28, 2026",
+   "cars": 28232,
+   "img": "museum/day23.jpg"
+  },
+  {
    "day": 22,
    "name": "_kilts_03",
    "track": "How the Grinch Stole Christmas Motor Speedway",
