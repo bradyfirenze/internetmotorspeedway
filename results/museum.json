@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 24,
+   "name": "jacobrankin",
+   "track": "Hugh Janus Motor Speedway",
+   "date": "Dec 7, 2026",
+   "cars": 26712,
+   "img": "museum/day24.jpg"
+  },
+  {
    "day": 23,
    "name": "drinkpland",
    "track": "Kyle Larson Motor Speedway",
