@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 25,
+   "name": "jaredbouland",
+   "track": "The Biggest Race On The Internet Motor Speedway",
+   "date": "Dec 8, 2026",
+   "cars": 27986,
+   "img": "museum/day25.jpg"
+  },
+  {
    "day": 24,
    "name": "jacobrankin",
    "track": "Hugh Janus Motor Speedway",
