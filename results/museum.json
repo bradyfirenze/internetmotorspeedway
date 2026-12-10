@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 27,
+   "name": "blake_crofts",
+   "track": "Bigcheddar23 Motor Speedway #2",
+   "date": "Dec 10, 2026",
+   "cars": 29335,
+   "img": "museum/day27.jpg"
+  },
+  {
    "day": 26,
    "name": "smokesletsgo420",
    "track": "Bigcheddar23 Motor Speedway",
