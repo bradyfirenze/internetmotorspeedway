@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 26,
+   "name": "smokesletsgo420",
+   "track": "Bigcheddar23 Motor Speedway",
+   "date": "Dec 9, 2026",
+   "cars": 29162,
+   "img": "museum/day26.jpg"
+  },
+  {
    "day": 25,
    "name": "jaredbouland",
    "track": "The Biggest Race On The Internet Motor Speedway",
