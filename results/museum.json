@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 28,
+   "name": "br1anyork0341",
+   "track": "Poopy Butt Pee Land Motor Speedway",
+   "date": "Dec 12, 2026",
+   "cars": 29510,
+   "img": "museum/day28.jpg"
+  },
+  {
    "day": 27,
    "name": "blake_crofts",
    "track": "Bigcheddar23 Motor Speedway #2",
