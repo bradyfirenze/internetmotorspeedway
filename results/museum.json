@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 30,
+   "name": "lucas_a_payne",
+   "track": "Speedway Mcspeedwayface Motor Speedway",
+   "date": "Dec 14, 2026",
+   "cars": 30134,
+   "img": "museum/day30.jpg"
+  },
+  {
    "day": 29,
    "name": "brian_bynum_461",
    "track": "Never Trust A Fart Motor Speedway",
