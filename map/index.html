@@ -481,7 +481,7 @@ document.getElementById("f").addEventListener("submit", e => {
   let car = carsByName.get(q);
   if (!car) { const hit = DATA.cars.find(c => c.n && c.n.includes(q)); if (hit) car = hit; }
   if (!car && NEXT.has(q)) { m.innerHTML = "<b>You're in!</b> @" + esc0(q) + " followed after the last race's list was locked, so your car is on the grid for <b>Day " + NEXT_RACE + "</b>, the next race."; setTag(null); return; }
-  if (!car) { m.textContent = "Not on the grid yet. Check the spelling (no @ needed). This race's list was locked at 10:30 am PT Nov 14. Followed later? You're in the next race."; setTag(null); return; }
+  if (!car) { m.textContent = "Not on the grid yet. Check the spelling (no @ needed). " + (DATA.day && DATA.locked ? "This map shows the Day " + DATA.day + " grid, whose list was locked on " + DATA.locked + "." : "Each race's list locks the day before it posts.") + " Followed later? You're in the next race."; setTag(null); return; }      // Dec 14: the date comes from the map data, never typed in (it said Nov 14 for a month)
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
   setTag(car);
   const fw = new THREE.Vector3(Math.cos(car.h), 0, -Math.sin(car.h));
@@ -969,7 +969,7 @@ controls.addEventListener("start", () => { fly = null; });
 // ---- Victory Museum: gold cars for every winner on the plinths (newest in the centre, past winners left, right, left, right)
 const MUS = { x: 5, y: -50, d: 62 }, WINS = [];
 const GLASS_M = new THREE.MeshLambertMaterial({ color: 0x6f8aa3 }), LIT_M = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const SLOTS = [[MUS.x - 24, MUS.y - 4], [MUS.x + 24, MUS.y - 4], [MUS.x - 38, MUS.y - 4], [MUS.x + 38, MUS.y - 4], [MUS.x + 50, MUS.y - 4], [MUS.x - 50, MUS.y - 4], [MUS.x + 62, MUS.y - 4], [MUS.x - 62, MUS.y - 4], [MUS.x + 74, MUS.y - 4], [MUS.x - 74, MUS.y - 4], [MUS.x + 86, MUS.y - 4], [MUS.x - 86, MUS.y - 4], [MUS.x + 98, MUS.y - 4], [MUS.x - 98, MUS.y - 4], [MUS.x + 110, MUS.y - 4], [MUS.x - 110, MUS.y - 4], [MUS.x + 122, MUS.y - 4], [MUS.x - 122, MUS.y - 4]];   // past winners Days 2 to 20, oldest first, same spots as the Day 21 map scene
+const SLOTS = [[MUS.x - 24, MUS.y - 4], [MUS.x + 24, MUS.y - 4], [MUS.x - 38, MUS.y - 4], [MUS.x + 38, MUS.y - 4], [MUS.x + 50, MUS.y - 4], [MUS.x - 50, MUS.y - 4], [MUS.x + 62, MUS.y - 4], [MUS.x - 62, MUS.y - 4], [MUS.x + 74, MUS.y - 4], [MUS.x - 74, MUS.y - 4], [MUS.x + 86, MUS.y - 4], [MUS.x - 86, MUS.y - 4], [MUS.x + 98, MUS.y - 4], [MUS.x - 98, MUS.y - 4], [MUS.x + 110, MUS.y - 4], [MUS.x - 110, MUS.y - 4], [MUS.x + 122, MUS.y - 4], [MUS.x - 122, MUS.y - 4], [MUS.x + 134, MUS.y - 4], [MUS.x - 134, MUS.y - 4], [MUS.x + 146, MUS.y - 4], [MUS.x - 146, MUS.y - 4], [MUS.x + 158, MUS.y - 4], [MUS.x - 158, MUS.y - 4], [MUS.x + 170, MUS.y - 4], [MUS.x - 170, MUS.y - 4], [MUS.x + 182, MUS.y - 4], [MUS.x - 182, MUS.y - 4]];   // past winners oldest first: the first 18 are baked into the map scene, the rest get a plinth from the page (Dec 14: room for Days 21 to 32)
 function goldCar(x, y, k, mat, blk) {
   const g = new THREE.Group();
   const add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.copy(V(px, py, pz)); g.add(o); };
