@@ -367,8 +367,11 @@ document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () =
 }));
 
 // followers who joined after the last race list (Day chat pull), so they can find themselves before their first race
-const NEXT = new Set(); let NEXT_RACE = "";
-fetch("next.json", { cache: "no-cache" }).then(r => r.json()).then(d => { NEXT_RACE = d.race; (d.names || []).forEach(n => NEXT.add(n)); }).catch(() => {});
+const NEXT = new Set(); let NEXT_RACE = "", LAST = null;
+// Dec 14 (Brady: "make sure that the race results are up to date every day"): the search also checks the newest race's results, which
+// publish_results.py pushes every race day, so a driver on today's grid is found even before the 3D grid is rebuilt that night.
+fetch("next.json", { cache: "no-cache" }).then(r => r.json()).then(d => { NEXT_RACE = d.race; (d.names || []).forEach(n => NEXT.add(n));
+  return fetch("../results/day" + (d.race - 1) + ".json", { cache: "no-cache" }).then(r => r.json()).then(x => { LAST = { day: x.day, cars: x.cars, at: new Map(x.results.map(r => [String(r.name).toLowerCase(), r.place])) }; }); }).catch(() => {});
 // fastest lap teaser under the game button (game leaderboard, GET only)
 fetch("https://script.google.com/macros/s/AKfycbwsMLdBQJagXvjV6hghdy0M1_dHmE7lLEi0lUAAvGOAkzO61HeWyTCYueeRo-jgBVQ2pQ/exec", { cache: "no-store" }).then(r => r.json()).then(d => {
   const p = d && d.ok && d.rows && d.rows[0]; if (!p) return;
@@ -480,6 +483,7 @@ document.getElementById("f").addEventListener("submit", e => {
   if (!q) return;
   let car = carsByName.get(q);
   if (!car) { const hit = DATA.cars.find(c => c.n && c.n.includes(q)); if (hit) car = hit; }
+  if (!car && LAST && LAST.at.has(q) && LAST.day !== DATA.day) { const pl = LAST.at.get(q); m.innerHTML = "<b>Found you!</b> @" + esc0(q) + " raced in <b>Day " + LAST.day + "</b>" + (typeof pl === "number" ? ", finished <b>P" + pl.toLocaleString() + "</b> of " + LAST.cars.toLocaleString() : "") + ". <a href='../results/'>See the results</a>. Your car joins this 3D grid tonight."; setTag(null); return; }
   if (!car && NEXT.has(q)) { m.innerHTML = "<b>You're in!</b> @" + esc0(q) + " followed after the last race's list was locked, so your car is on the grid for <b>Day " + NEXT_RACE + "</b>, the next race."; setTag(null); return; }
   if (!car) { m.textContent = "Not on the grid yet. Check the spelling (no @ needed). " + (DATA.day && DATA.locked ? "This map shows the Day " + DATA.day + " grid, whose list was locked on " + DATA.locked + "." : "Each race's list locks the day before it posts.") + " Followed later? You're in the next race."; setTag(null); return; }      // Dec 14: the date comes from the map data, never typed in (it said Nov 14 for a month)
   document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", "false"));
@@ -969,7 +973,7 @@ controls.addEventListener("start", () => { fly = null; });
 // ---- Victory Museum: gold cars for every winner on the plinths (newest in the centre, past winners left, right, left, right)
 const MUS = { x: 5, y: -50, d: 62 }, WINS = [];
 const GLASS_M = new THREE.MeshLambertMaterial({ color: 0x6f8aa3 }), LIT_M = new THREE.MeshBasicMaterial({ color: 0xffffff });
-const SLOTS = [[MUS.x - 24, MUS.y - 4], [MUS.x + 24, MUS.y - 4], [MUS.x - 38, MUS.y - 4], [MUS.x + 38, MUS.y - 4], [MUS.x + 50, MUS.y - 4], [MUS.x - 50, MUS.y - 4], [MUS.x + 62, MUS.y - 4], [MUS.x - 62, MUS.y - 4], [MUS.x + 74, MUS.y - 4], [MUS.x - 74, MUS.y - 4], [MUS.x + 86, MUS.y - 4], [MUS.x - 86, MUS.y - 4], [MUS.x + 98, MUS.y - 4], [MUS.x - 98, MUS.y - 4], [MUS.x + 110, MUS.y - 4], [MUS.x - 110, MUS.y - 4], [MUS.x + 122, MUS.y - 4], [MUS.x - 122, MUS.y - 4], [MUS.x + 134, MUS.y - 4], [MUS.x - 134, MUS.y - 4], [MUS.x + 146, MUS.y - 4], [MUS.x - 146, MUS.y - 4], [MUS.x + 158, MUS.y - 4], [MUS.x - 158, MUS.y - 4], [MUS.x + 170, MUS.y - 4], [MUS.x - 170, MUS.y - 4], [MUS.x + 182, MUS.y - 4], [MUS.x - 182, MUS.y - 4]];   // past winners oldest first: the first 18 are baked into the map scene, the rest get a plinth from the page (Dec 14: room for Days 21 to 32)
+const SLOTS = [[MUS.x - 24, MUS.y - 4], [MUS.x + 24, MUS.y - 4], [MUS.x - 38, MUS.y - 4], [MUS.x + 38, MUS.y - 4]].concat(Array.from({ length: 56 }, (_, i) => [MUS.x + (i % 2 ? -1 : 1) * (50 + 12 * (i >> 1)), MUS.y - 4]));   // past winners oldest first: the first 18 are baked into the map scene, the page adds a plinth for the rest (Dec 14: grows by itself, room for 60)
 function goldCar(x, y, k, mat, blk) {
   const g = new THREE.Group();
   const add = (geo, m, px, py, pz) => { const o = new THREE.Mesh(geo, m); o.position.copy(V(px, py, pz)); g.add(o); };
