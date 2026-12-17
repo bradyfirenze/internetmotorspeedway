@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 33,
+   "name": "jaredlopez_15",
+   "track": "Bucky Irving Motor Speedway",
+   "date": "Dec 17, 2026",
+   "cars": 30164,
+   "img": "museum/day33.jpg"
+  },
+  {
    "day": 32,
    "name": "kingmiz14",
    "track": "Bigcheddar23's Final Motor Speedway",
