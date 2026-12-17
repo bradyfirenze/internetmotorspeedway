@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 32,
+   "name": "kingmiz14",
+   "track": "Bigcheddar23's Final Motor Speedway",
+   "date": "Dec 16",
+   "cars": 30177,
+   "img": "museum/day32.jpg"
+  },
+  {
    "day": 31,
    "name": "nationaltoycarleage",
    "track": "Spotor Meedway Motor Speedway",
