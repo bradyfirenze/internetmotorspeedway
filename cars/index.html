@@ -280,7 +280,7 @@ function lbuild() {
     lbays.push(b); fd.append(el);
   });
   const foot = document.createElement("p"); foot.className = "foot"; foot.style.padding = "0 16px 40px";
-  foot.textContent = "Legend rides are looks only. Every car in the daily race has the same shot at winning."; fd.append(foot);
+  foot.textContent = "Legend rides and custom cars are just for looks, they don't help you win."; fd.append(foot);
   const io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("in", e.isIntersecting); if (e.isIntersecting) lset(+e.target.dataset.i); }), { root: fd, threshold: .6 });
   fd.querySelectorAll(".bay").forEach(el => io.observe(el));
   requestAnimationFrame(function lt(t) { const b = linside && lbays[lactive]; if (b && b.spinning && t - llast > 110) { llast = t; lshow(b, b.frame + 1); } requestAnimationFrame(lt); });
