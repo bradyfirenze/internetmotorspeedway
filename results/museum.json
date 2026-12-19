@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 35,
+   "name": "disassociate_official",
+   "track": "Motor Speedway Motor Speedway",
+   "date": "Dec 19, 2026",
+   "cars": 30166,
+   "img": "museum/day35.jpg"
+  },
+  {
    "day": 34,
    "name": "coltents14",
    "track": "Speedway Motor Motor Speedway",
