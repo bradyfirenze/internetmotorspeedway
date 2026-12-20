@@ -2,6 +2,8 @@
   "frames": 36,
   "cover": 4,
   "cars": [
+    {"ig": "rayjjw", "num": "17", "body": "Purple", "roof": "Green", "bodyHex": "#7a2ee0", "roofHex": "#1fa34a", "since": "2026-12-19"},
+    {"ig": "ajcurley_", "num": "11", "body": "Blue", "roof": "Red", "bodyHex": "#1d4ed8", "roofHex": "#d9201c", "since": "2026-12-19"},
     {"ig": "benny.paydon", "num": "", "body": "Dark blue", "roof": "Black", "bodyHex": "#0b2f8a", "roofHex": "#141416", "since": "2026-12-01"},
     {"ig": "615_austinwhitaker19", "num": "77", "body": "Black", "roof": "Maroon", "bodyHex": "#141416", "roofHex": "#7a1a22", "since": "2026-12-01"},
     {"ig": "duffman9900", "num": "24", "body": "Red", "roof": "Navy blue", "bodyHex": "#e83030", "roofHex": "#1f3a8a", "since": "2026-12-01"},
