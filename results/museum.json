@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 39,
+   "name": "_d_s_6_",
+   "track": "24 Hours of the Data Center Speedway",
+   "date": "Dec 23, 2026",
+   "cars": 30163,
+   "img": "museum/day39.jpg"
+  },
+  {
    "day": 38,
    "name": "papibrandn",
    "track": "The 85 MPH Bumper-to-Bumper Tailgating Until Everyone Stops for No Reason on I-75 in Atlanta Raceway",
