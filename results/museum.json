@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 40,
+   "name": "russ_theking",
+   "track": "Barbecue Bacon Burger Motor Speedway",
+   "date": "Dec 24, 2026",
+   "cars": 30167,
+   "img": "museum/day40.jpg"
+  },
+  {
    "day": 39,
    "name": "_d_s_6_",
    "track": "24 Hours of the Data Center Speedway",
