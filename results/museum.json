@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 41,
+   "name": "jotaporextenso",
+   "track": "Bo Nix Is A Mid Quarterback Motor Speedway",
+   "date": "Dec 25, 2026",
+   "cars": 30164,
+   "img": "museum/day41.jpg"
+  },
+  {
    "day": 40,
    "name": "russ_theking",
    "track": "Barbecue Bacon Burger Motor Speedway",
