@@ -1000,6 +1000,33 @@ scene.background = new THREE.Color(0x86b9ea); scene.fog = new THREE.Fog(0x86b9ea
 const camera = new THREE.PerspectiveCamera(55, 1, .5, 3400);
 const hemi = new THREE.HemisphereLight(0xffffff, 0x5a7a4a, 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.9); sun.position.set(-600, 900, 400); scene.add(sun);
+
+// ---------- GRAPHICS PASS (DRAFT Dec 25): closer to the race videos. ?gfx=0 = the old look, for a before and after.
+const GFX = !/[?&]gfx=0/.test(location.search);
+if (GFX) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  hemi.color.set(0xd6e6ff); hemi.groundColor.set(0x6b5a45); sun.color.set(0xffd09a);
+  const PHONE = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
+  sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048); if (PHONE) renderer.shadowMap.type = THREE.PCFShadowMap; const sc = sun.shadow.camera; sc.left = -150; sc.right = 150; sc.top = 150; sc.bottom = -150; sc.near = 10; sc.far = 2400; sun.shadow.bias = -.0004; sun.shadow.normalBias = .4; scene.add(sun.target);
+}
+const SKYTEX = {};
+function skyPaint(hex) {      // a gradient sky: deep blue up top, the track's colour warming to the horizon (the race videos' golden hour)
+  if (!GFX) { if (!(scene.background && scene.background.isColor)) scene.background = new THREE.Color(); scene.background.set(hex); scene.fog.color.set(hex); return; }
+  if (!SKYTEX[hex]) { const c = document.createElement("canvas"); c.width = 4; c.height = 256; const x = c.getContext("2d"), base = new THREE.Color(hex), mid = base.clone().lerp(new THREE.Color(0xe9c2b0), .4), hor = base.clone().lerp(new THREE.Color(0xffc08a), .75), top = base.clone().lerp(new THREE.Color(0x4a63b8), .6), g = x.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, "#" + top.getHexString()); g.addColorStop(.55, "#" + mid.getHexString()); g.addColorStop(1, "#" + hor.getHexString()); x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; SKYTEX[hex] = [t, hor.getHex()]; }
+  scene.background = SKYTEX[hex][0]; scene.fog.color.setHex(SKYTEX[hex][1]);
+}
+let gfxN = 0, gfxT = 0, gfxSlow = 0; window.__gfx = { ms: 0, shadows: GFX };
+function gfxTick() {
+  if (!GFX) return;
+  { const t = performance.now(), dt = gfxT ? t - gfxT : 16; gfxT = t; __gfx.ms = __gfx.ms * .97 + Math.min(dt, 100) * .03;   // speed guard: a phone that can't keep up loses the shadows first, the old look stays
+    if (sun.castShadow && dt > 30 && dt < 500) { if (++gfxSlow > 150) { sun.castShadow = false; __gfx.shadows = false; } } else gfxSlow = Math.max(0, gfxSlow - 1); }
+  const c = (typeof car !== "undefined" && car) ? car : null, cx = c ? c.x : 0, cy = c ? c.y : 0, p = V(cx, cy, (c && c.z) || 0);
+  sun.target.position.copy(p); sun.position.set(p.x - 420, p.y + 330, p.z + 260); sun.target.updateMatrixWorld();
+  if (gfxN++ % 45) return;      // every 45 frames: new things in the scene cast and catch shadows
+  scene.traverse(o => { if (!o.isMesh || o.userData.gfx) return; o.userData.gfx = 1; o.receiveShadow = true; if (o.isInstancedMesh) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); if (g.boundingSphere && g.boundingSphere.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) < 30) o.castShadow = true; });
+}
 function resize() {
   const vv = window.visualViewport, ae = document.activeElement, sized = !!$("app").style.height;
   if (sized && ((vv && Math.abs(vv.scale - 1) > .01) || (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))) return;
@@ -1103,7 +1130,7 @@ function buildMyCar() { if (myCar) scene.remove(myCar); myCar = raceCar(me); sce
 
 // ---------- the track as math
 // proj: where am I along the lap (s), how far from the centerline (d, + is toward the outside wall), which way the track points (th)
-function proj(x, y) { return (TRK === "desert" || TRK === "kart") ? desProj(x, y) : TRK === "banked" ? projBnk(x, y) : TRK === "jumps" ? projJmp(x, y) : projOval(x, y); }
+function proj(x, y) { return isLineTrk() ? desProj(x, y) : TRK === "banked" ? projBnk(x, y) : TRK === "jumps" ? projJmp(x, y) : projOval(x, y); }
 function projOval(x, y) {
   if (Math.abs(x) <= HX) return y < 0 ? { s: x + HX, d: -y - (HY + R), th: 0 } : { s: 2 * HX + 2 * ARC + 2 * HY + (HX - x), d: y - (HY + R), th: Math.PI };
   if (Math.abs(y) <= HY) return x > 0 ? { s: 2 * HX + ARC + (y + HY), d: x - (HX + R), th: Math.PI / 2 } : { s: 4 * HX + 3 * ARC + 2 * HY + (HY - y), d: -x - (HX + R), th: -Math.PI / 2 };
@@ -1115,7 +1142,7 @@ function projOval(x, y) {
   return { s: 4 * HX + 3 * ARC + 4 * HY + R * (a + Math.PI), d, th: a + Math.PI / 2 };
 }
 // the other way: a spot on the lap and an offset give x, y, heading and whether it is in a corner
-function spot(s, d) { return (TRK === "desert" || TRK === "kart") ? desSpot(s, d) : TRK === "banked" ? spotBnk(s, d) : TRK === "jumps" ? spotJmp(s, d) : spotOval(s, d); }
+function spot(s, d) { return isLineTrk() ? desSpot(s, d) : TRK === "banked" ? spotBnk(s, d) : TRK === "jumps" ? spotJmp(s, d) : spotOval(s, d); }
 function spotOval(s, d) {
   s = mod(s, LEN); let a;
   if (s < 2 * HX) return { x: s - HX, y: -(HY + R) - d, th: 0, arc: false }; s -= 2 * HX;
@@ -1148,7 +1175,7 @@ function step(dt) {
   if (CAREER.on && carPitStep(dt)) return;
   let s = steer, aBrk = 0; const v = car.v;
   if (HELP) {      // corner help: lift and slow before the corner if you are coming in too hot, and carry the car around it
-    const ci = (TRK === "desert" || TRK === "kart") ? desCorner(lastS, car.d) : null, dc = ci ? ci.dc : toCorner(lastS), kk = ci ? ci.k : 1 / (R + car.d), bm = TRK === "banked" ? BNK.mult : 1, hold = Math.sqrt(ST.grip * bm * (ci ? ci.r : R + car.d)) * FEEL.hv;
+    const ci = isLineTrk() ? desCorner(lastS, car.d) : null, dc = ci ? ci.dc : toCorner(lastS), kk = ci ? ci.k : 1 / (R + car.d), bm = TRK === "banked" ? BNK.mult : 1, hold = Math.sqrt(ST.grip * bm * (ci ? ci.r : R + car.d)) * FEEL.hv;
     if (!brkOn && ((dc > 0 && v * v > hold * hold + 2 * FEEL.hb * dc) || (dc === 0 && v > hold))) aBrk = 1;
     if (dc === 0 || ci) s = clamp(s - FEEL.hs * (v * kk) / (ST.grip * bnkMul(lastS) * (brkOn ? 1.6 : gasOn && !aBrk ? 1 : 1.25) / Math.max(v, VF)) + (ci ? .5 * wrap(car.h - ci.th) - .006 * car.d : 0), -1, 1);
   }
@@ -1238,7 +1265,7 @@ function botStep(dt) {
     if (block) { let side = b.d <= block.d ? -1 : 1; if (Math.abs(b.d + side * 5) > LIM - 4.8) side = -side; b.dOff += side * 8 * dt; } else b.dOff -= Math.sign(b.dOff) * Math.min(Math.abs(b.dOff), 1.2 * dt);
     const rate = b.s < 40 ? 0 : Math.min(6, b.v * .028) * dt;     // sideways moves start after the launch and stay gentle
     const want = clamp(b.base * (LIM / 47.8) + b.dOff, -LIM + 3.8, LIM - 3.8), move = clamp(want - b.d, -rate, rate); b.d += move;
-    const lim = Math.min(botLimit(b, b.s), botLimit(b, b.s + b.v * 1.3), (TRK === "desert" || TRK === "kart") ? Math.min(botLimit(b, b.s + b.v * .6), botLimit(b, b.s + b.v * 2.1)) : 1e9);
+    const lim = Math.min(botLimit(b, b.s), botLimit(b, b.s + b.v * 1.3), isLineTrk() ? Math.min(botLimit(b, b.s + b.v * .6), botLimit(b, b.s + b.v * 2.1)) : 1e9);
     b.v = b.v > lim ? Math.max(lim, b.v - 30 * dt) : Math.min(lim, b.v + b.acc * (1 - Math.pow(b.v / b.vmax, 2)) * dt);
     if (block && near < 9) b.v = Math.min(b.v, Math.max(block.v, 8));
     const q = spot(S0 + b.s, b.d), adv = b.v * dt * (q.arc ? (q.r ? (q.r - b.d * Math.sign(q.k)) / q.r : R / (R + b.d)) : 1);
@@ -1396,7 +1423,7 @@ function frame(now) {
     // practice: your best lap drives along as a ghost
     if (ghost && lapT >= 0 && ghost.length >= 6) {
       const f = lapT / .1, i = Math.floor(f), u = f - i, n = ghost.length / 3;
-      if (i + 1 < n) { const a = i * 3, b = a + 3; { const gx = ghost[a] + (ghost[b] - ghost[a]) * u, gy = ghost[a + 1] + (ghost[b + 1] - ghost[a + 1]) * u; ghostCar.position.copy(V(gx, gy, .1 + ((TRK === "desert" || TRK === "kart") ? desSpot(desNear(gx, gy, desHint) * DES.ds, 0).z : TRK === "banked" ? projBnk(gx, gy).z : 0))); } ghostCar.rotation.y = ghost[a + 2] + wrap(ghost[b + 2] - ghost[a + 2]) * u; ghostCar.visible = true; } else ghostCar.visible = false;
+      if (i + 1 < n) { const a = i * 3, b = a + 3; { const gx = ghost[a] + (ghost[b] - ghost[a]) * u, gy = ghost[a + 1] + (ghost[b + 1] - ghost[a + 1]) * u; ghostCar.position.copy(V(gx, gy, .1 + (isLineTrk() ? desSpot(desNear(gx, gy, desHint) * DES.ds, 0).z : TRK === "banked" ? projBnk(gx, gy).z : 0))); } ghostCar.rotation.y = ghost[a + 2] + wrap(ghost[b + 2] - ghost[a + 2]) * u; ghostCar.visible = true; } else ghostCar.visible = false;
     } else ghostCar.visible = false;
     if (finished) endRun();
   }
@@ -1420,7 +1447,7 @@ function frame(now) {
   }
   if (cine) cineFrame(dt);
   camera.updateProjectionMatrix();
-  renderer.render(scene, camera);
+  gfxTick(); renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
 
@@ -1727,8 +1754,8 @@ function dressGarage(c) {      // your colors and number on the back wall
 let garOn = null, trackScene = null;
 function garageLook(on) {      // garage lighting in the menus, the real sky on the track
   if (cine) on = false;      // the reveal clip plays out on the track
-  if (on === garOn) return; garOn = on; garage.visible = on; if (trackScene) trackScene.visible = !on && TRK === "oval"; if (desG) desG.visible = !on && TRK === "desert"; if (bnkG) bnkG.visible = !on && TRK === "banked"; if (jmpG) jmpG.visible = !on && TRK === "jumps"; if (kG) kG.visible = !on && TRK === "kart"; scene.fog.near = !on && TRK === "desert" ? 420 : 900; scene.fog.far = !on && TRK === "desert" ? 2500 : 3200;
-  const k = on ? [0x0b0c10, 1.7, 1.3] : SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; scene.background.set(k[0]); scene.fog.color.set(k[0]); hemi.intensity = k[1]; sun.intensity = k[2];
+  if (on === garOn) return; garOn = on; garage.visible = on; if (trackScene) trackScene.visible = !on && TRK === "oval"; if (desG) desG.visible = !on && TRK === "desert"; if (bnkG) bnkG.visible = !on && TRK === "banked"; if (jmpG) jmpG.visible = !on && TRK === "jumps"; if (kG) kG.visible = !on && TRK === "kart"; if (wkG) wkG.visible = !on && TRK === "wk1"; scene.fog.near = !on && TRK === "desert" ? 420 : 900; scene.fog.far = !on && TRK === "desert" ? 2500 : 3200;
+  const k = on ? [0x0b0c10, 1.7, 1.3] : SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; skyPaint(k[0]); hemi.intensity = k[1]; sun.intensity = k[2];
 }
 // the three big bars across the top: where each upgrade stands, and a tap takes you to the pit lane
 const UICON = {      // simple bold icons for the upgrade bars: an engine, a tire, a turbo
@@ -2233,12 +2260,13 @@ const lift = new THREE.Group(); { const ym = new THREE.MeshStandardMaterial({ co
 lift.visible = false; scene.add(lift);
 
 // ---------- tracks: the member track of the week
-const SKY = { day: [0x86b9ea, 1.6, 1.9], night: [0x060a16, .5, .35], desert: [0xdcc7a2, 1.75, 2.0], banked: [0x4a4a86, 1.25, 1.15], jumps: [0x8fc4f0, 1.7, 1.9], kart: [0x9fd0f0, 1.75, 1.9] };
+const SKY = { day: [0x86b9ea, 1.6, 1.9], night: [0x060a16, .5, .35], desert: [0xdcc7a2, 1.75, 2.0], banked: [0x4a4a86, 1.25, 1.15], jumps: [0x8fc4f0, 1.7, 1.9], kart: [0x9fd0f0, 1.75, 1.9], wk1: [0xf2b06a, 1.5, 2.1] };
 function setNight(on) { night = !!on; const k = SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; garOn = null; paintMoney(); }
 // track picker (Brady, Nov 18): one track at a time with a real picture of it. Swipe or tap the arrows to see the next one.
 function trackCards() { const lock = member() ? "" : " 🔒", L = [      // Brady, Nov 21: the Speedway Oval and Banked Oval are free for every follower. The Desert Track and Night Oval are the Pit Crew tracks
     ["day", "oval", "Speedway Oval", "The real track. Free for every follower.", !night && TRK === "oval", ""],
     ["night", "night", "Night Oval", "The oval under the lights. Free for every follower.", night, ""]];      // Brady, Nov 26: the Night Oval is open to everyone
+  L.push(["wk1", "wk1", WK_NAME, "NEW THIS WEEK. Pit Crew stadium road course: esses, a hairpin and a full bowl of stands, like the daily race.", TRK === "wk1", lock]);
   if (desertOn()) L.push(["desert", "desert", DES_NAME, "Pit Crew track. Dirt, hills and sharp turns.", TRK === "desert", lock]);
   if (bankedOn()) L.push(["banked", "banked", BNK_NAME, (FULL && !DESERT_LIVE ? "TEST. " : "") + "Steep banked turns you can take almost flat out.", TRK === "banked", ""]);
   if (jumpsOn()) L.push(["jumps", "jumps", JMP_NAME, "DRAFT. A launch ramp on each straight. Hit it fast and fly.", TRK === "jumps", ""]);
@@ -2254,8 +2282,9 @@ $("tList").onscroll = trackDots;
 $("tPrev").onclick = () => { const el = $("tList"); el.scrollTo({ left: (trackDots() - 1) * el.clientWidth, behavior: "smooth" }); };
 $("tNext").onclick = () => { const el = $("tList"); el.scrollTo({ left: (trackDots() + 1) * el.clientWidth, behavior: "smooth" }); };
 $("tList").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.t === "wk1" && !member()) return crewAsk("Race " + WK_NAME + "?", "This week's new Pit Crew track. A new one drops every week. " + MONEY.crew.price + ".", true, "tracks/wk1.jpg");
   if (b.dataset.t === "desert" && !member()) return crewAsk("Race the " + DES_NAME + "?", "The dirt track is a Pit Crew track: hills, dips and sharp turns. " + MONEY.crew.price + ".", true, "desert_wide.jpg");
-  setTrack(b.dataset.t === "desert" || b.dataset.t === "banked" || b.dataset.t === "jumps" ? b.dataset.t : "oval"); setNight(b.dataset.t === "night");
+  setTrack(b.dataset.t === "desert" || b.dataset.t === "banked" || b.dataset.t === "jumps" || b.dataset.t === "wk1" ? b.dataset.t : "oval"); setNight(b.dataset.t === "night");
   if (pickFor === "ghosts" && TRK !== "oval") return note("Racing real drivers comes to this track once it has some lap times. Pick the Speedway Oval or the Night Oval.");
   if (pickFor) { const m = pickFor; pickFor = null; return m === "board" ? openBoard() : m === "ghosts" ? startGhosts("drivers") : startRun(m); }
   openTracks(); };
@@ -2449,7 +2478,102 @@ const mkLine = (P, o) => {
 const DESERT = mkLine([[-500, -420], [0, -420], [420, -420], [640, -300], [600, -80], [380, -20], [300, 160], [520, 300], [540, 480], [300, 560], [60, 440], [-60, 220], [-260, 160], [-360, 340], [-600, 400], [-720, 200], [-560, 20], [-640, -180], [-700, -360]].map(p => [p[0] * .74, p[1] * .74]), { sm: 14, hill: 1, W: 56, start: (x, y) => y < -220 ? Math.abs(x) : 1e9 });
 // the kart track for career mode: small, flat and twisty
 const KART = mkLine([[-120, -90], [0, -90], [120, -90], [172, -50], [152, 12], [90, 22], [58, 62], [100, 102], [62, 134], [-20, 112], [-62, 60], [-112, 72], [-162, 40], [-172, -42]].map(p => [p[0] * .8, p[1] * .8]), { sm: 6, hill: 0, W: 30, start: (x, y) => y < -60 ? Math.abs(x) : 1e9 });
-let DES = DESERT; const LNT = () => TRK === "desert" || TRK === "kart";      // LNT: a track made of a line of points
+
+// ---------- PIT CREW WEEKLY TRACK 1: Pit Crew Bowl (Dec 25 2026, name picked by Brady).
+// A road course on the line system inside a full stadium bowl like the daily race videos: three decks of packed stands, light towers, a roof ring and a big scoreboard.
+function isLineTrk() { return TRK === "desert" || TRK === "kart" || TRK === "wk1"; }
+var wkG = null; const WK_NAME = "Pit Crew Bowl";   // Brady picked Dec 25
+const WK1 = mkLine([[-460, -380], [0, -380], [380, -380], [560, -300], [580, -140], [440, -90], [330, 10], [420, 120], [560, 200], [540, 380], [380, 430], [240, 330], [120, 380], [-20, 470], [-200, 430], [-260, 280], [-140, 180], [-260, 60], [-480, 120], [-600, 0], [-580, -220]].map(p => [p[0] * .78, p[1] * .78]), { sm: 12, hill: .35, W: 46, start: (x, y) => y < -220 ? Math.abs(x) : 1e9 });
+function wkBuild() {
+  if (wkG) return; wkG = new THREE.Group(); scene.add(wkG);
+  const T = WK1, { N, X, Y, Z, TH } = T, LIMW = T.W / 2 - 2.2; let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const near = (x, y) => { let bd = 1e18, bi = 0; for (let i = 0; i < N; i += 3) { const d = (x - X[i]) * (x - X[i]) + (y - Y[i]) * (y - Y[i]); if (d < bd) { bd = d; bi = i; } } return [Math.sqrt(bd), Z[bi]]; };
+  const roll = (x, y) => 4 + 9 * Math.sin(x * .004 + 2) * Math.cos(y * .0047) + 3 * Math.sin(x * .013 - y * .009);
+  const hz = (x, y) => { const [dist, zt] = near(x, y), t = clamp((dist - (LIMW + 40)) / 160, 0, 1), w = t * t * (3 - 2 * t); return (zt - .5) * (1 - w) + (roll(x, y) + zt * .3) * w; };
+  const lam = o => new THREE.MeshLambertMaterial(o), col = new THREE.Color();
+  const mesh = (pos, cols, idx) => { const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); ge.setIndex(idx); ge.computeVertexNormals(); const m = new THREE.Mesh(ge, lam({ vertexColors: true, side: THREE.DoubleSide })); m.receiveShadow = true; wkG.add(m); return m; };
+  { // grass: mowed stripes near the track, rougher further out
+    const x0 = -1300, x1 = 1300, y0 = -1200, y1 = 1200, st = 24, nx = Math.round((x1 - x0) / st), ny = Math.round((y1 - y0) / st), pos = [], cols = [], idx = [];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * st, y = y0 + j * st, v = V(x, y, hz(x, y)); pos.push(v.x, v.y, v.z); const str = (Math.floor((x + y) / 48) & 1) ? .08 : 0, t = .45 + .35 * Math.sin(x * .011) * Math.cos(y * .009) + (rnd() - .5) * .2; col.setHex(0x4f8a35).lerp(new THREE.Color(0x77a843), clamp(t + str, 0, 1)); cols.push(col.r, col.g, col.b); }
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
+    mesh(pos, cols, idx);
+  }
+  { // asphalt with a darker racing line, white edge lines, and red and white curbs in the corners
+    const L0 = LIMW, offs = [-L0 - 2.6, -L0 - .9, -L0 - .9, -L0 + .2, -L0 + .2, -L0 * .3, L0 * .3, L0 - .2, L0 - .2, L0 + .9, L0 + .9, L0 + 2.6], kind = [0, 0, 1, 1, 2, 3, 3, 2, 1, 1, 0, 0], NQ = offs.length, M = Math.floor(N / 2), pos = [], cols = [], idx = [];
+    for (let m = 0; m <= M; m++) { const i = (m * 2) % N, sn = Math.sin(TH[i]), cs = Math.cos(TH[i]), curve = Math.abs(T.K[i]) > .006, stripe = Math.floor(m / 3) & 1, sh = .94 + .1 * rnd();
+      for (let q = 0; q < NQ; q++) { const v = V(X[i] + offs[q] * sn, Y[i] - offs[q] * cs, Z[i] + .12); pos.push(v.x, v.y, v.z);
+        const c = [curve ? (stripe ? 0xd8262b : 0xf2f2f2) : 0x55565a, 0xe9e9e9, 0x4a4b50, 0x3a3b40][kind[q]]; col.setHex(c).multiplyScalar(sh); cols.push(col.r, col.g, col.b); } }
+    for (let m = 0; m < M; m++) for (let q = 0; q < NQ - 1; q++) { const a = m * NQ + q, b = a + 1, c = a + NQ, d = c + 1; idx.push(a, c, b, b, c, d); }
+    mesh(pos, cols, idx);
+  }
+  const merge = gs => { const pos = [], nor = []; for (const g0 of gs) { const g1 = g0.index ? g0.toNonIndexed() : g0; pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); } const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); return ge; };
+  const inst = (ge, mat, list, colors) => { const im = new THREE.InstancedMesh(ge, mat, list.length), o = new THREE.Object3D(); list.forEach((p, i) => { o.position.copy(V(p[0], p[1], p[2])); o.rotation.set(0, p[3], 0); o.scale.setScalar(p[4]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (colors) im.setColorAt(i, col.setHex(colors[i % colors.length])); }); im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; wkG.add(im); return im; };
+  { // tire walls on the outside of every corner, alternating red and white
+    const list = []; for (let i = 0; i < N; i += 3) { const k = T.K[i]; if (Math.abs(k) < .005) continue; const d = -Math.sign(k) * (LIMW + 9), x = X[i] + d * Math.sin(TH[i]), y = Y[i] - d * Math.cos(TH[i]); list.push([x, y, Z[i], TH[i], 1]); }
+    inst(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 8).translate(0, .8, 0), lam({ color: 0xffffff }), list, [0xd8262b, 0xf2f2f2, 0x1b1b1d]);
+  }
+  // the stadium bowl: the track's outline grown outward (rounded hull), then three decks of stands climbing away from it
+  let cx = 0, cy = 0; for (let i = 0; i < N; i++) { cx += X[i]; cy += Y[i]; } cx /= N; cy /= N;
+  const MG = LIMW + 34, BP = [], BD = []; let last = -1;
+  for (let k = 0; k < 900; k++) { const a = k / 900 * 6.2832, dx = Math.cos(a), dy = Math.sin(a); let bi = 0, bd = -1e9; for (let i = 0; i < N; i += 2) { const d = X[i] * dx + Y[i] * dy; if (d > bd) { bd = d; bi = i; } } BP.push([X[bi] + MG * dx, Y[bi] + MG * dy]); BD.push([dx, dy]); }
+  const inBowl = (x, y, m) => { for (let k = 0; k < BP.length; k += 6) { const [dx, dy] = BD[k]; if ((x - BP[k][0]) * dx + (y - BP[k][1]) * dy > -m) return false; } return true; };
+  const BN = BP.length, SL = [0]; for (let k = 1; k <= BN; k++) { const p = BP[k % BN], q = BP[k - 1]; SL.push(SL[k - 1] + Math.hypot(p[0] - q[0], p[1] - q[1])); }
+  const zb = Math.min(...Array.from(Z)) - .6;
+  const tex = (w, h, draw, rx) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+  const FAN = ["#d8262b", "#2d6fd8", "#f2c230", "#2fae5a", "#f4f4f4", "#9b4fd1", "#ff8a2a", "#222", "#e86aa8", "#7fd0ff", "#c9a27a", "#6b4a2b"];
+  const crowd = tex(512, 256, x => { x.fillStyle = "#24479b"; x.fillRect(0, 0, 512, 256); for (let r = 0; r < 16; r++) { x.fillStyle = "#1a3678"; x.fillRect(0, r * 16 + 13, 512, 3); for (let c = 0; c < 64; c++) { if (rnd() < .1) continue; const px = c * 8 + 1, py = r * 16 + 1; x.fillStyle = FAN[Math.floor(rnd() * FAN.length)]; x.fillRect(px, py + 5, 6, 8); x.fillStyle = rnd() < .5 ? "#f1c9a5" : rnd() < .5 ? "#a8754f" : "#6b4630"; x.fillRect(px + 1, py + 1, 4, 4); } } });
+  const facade = tex(256, 64, x => { x.fillStyle = "#2c3547"; x.fillRect(0, 0, 256, 64); x.fillStyle = "#f2f2f2"; x.fillRect(0, 58, 256, 6); for (let i = 0; i < 16; i++) { x.fillStyle = rnd() < .7 ? "#8fb7d9" : "#cfe3f2"; x.fillRect(i * 16 + 2, 14, 12, 30); } });
+  const wallT = tex(64, 64, x => { x.fillStyle = "#f2f2f2"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#d8262b"; x.fillRect(0, 24, 64, 12); x.fillStyle = "#1d2a6b"; x.fillRect(0, 56, 64, 8); });
+  const ribbon = (o0, h0, o1, h1, mat, ur, vr) => { const pos = [], uv = [], idx = []; for (let k = 0; k <= BN; k++) { const p = BP[k % BN], d = BD[k % BN], a = V(p[0] + d[0] * o0, p[1] + d[1] * o0, zb + h0), b = V(p[0] + d[0] * o1, p[1] + d[1] * o1, zb + h1), u = SL[k] / ur; pos.push(a.x, a.y, a.z, b.x, b.y, b.z); uv.push(u, 0, u, vr); if (k < BN) { const i = k * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); } }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); ge.setIndex(idx); ge.computeVertexNormals(); const m = new THREE.Mesh(ge, mat); m.receiveShadow = true; m.userData.gfx = 1; m.frustumCulled = false; wkG.add(m); return m; };
+  const crowdM = new THREE.MeshLambertMaterial({ map: crowd, side: THREE.DoubleSide }), facM = new THREE.MeshLambertMaterial({ map: facade, side: THREE.DoubleSide }), white = lam({ color: 0xe9ecef, side: THREE.DoubleSide }), wallM = new THREE.MeshLambertMaterial({ map: wallT, side: THREE.DoubleSide });
+  ribbon(0, -6, 0, 4.5, wallM, 8, 1);                           // the white wall with the red stripe, right at the track
+  ribbon(0, 4.5, 3, 5, white, 8, 1);                            // walkway
+  ribbon(3, 5, 42, 27, crowdM, 40, 1.6);                         // lower deck
+  ribbon(42, 27, 42, 33, facM, 16, 1);                           // suites band
+  ribbon(42, 33, 46, 34, white, 8, 1);
+  ribbon(46, 34, 82, 56, crowdM, 40, 1.5);                       // middle deck
+  ribbon(82, 56, 82, 62, facM, 16, 1);                           // second suites band
+  ribbon(82, 62, 86, 63, white, 8, 1);
+  ribbon(86, 63, 118, 84, crowdM, 40, 1.4);                      // upper deck
+  ribbon(118, 84, 118, 90, white, 8, 1);                         // rim
+  ribbon(118, 96, 92, 100, new THREE.MeshBasicMaterial({ color: 0xd9dee6, side: THREE.DoubleSide }), 8, 1);
+  ribbon(118, 90, 118, 96, lam({ color: 0x9aa1ad, side: THREE.DoubleSide }), 8, 1);   // roof ring over the upper deck
+  ribbon(118, 0, 118, 84, lam({ color: 0xb8bec8, side: THREE.DoubleSide }), 8, 1);    // the back of the stands
+  { // light towers on the rim, every 160 m, like the race videos
+    const tw = [], hd = []; for (let s = 80; s < SL[BN]; s += 160) { let k = 0; while (SL[k + 1] < s) k++; const p = BP[k], d = BD[k], x = p[0] + d[0] * 116, y = p[1] + d[1] * 116, th = Math.atan2(d[1], d[0]) + Math.PI / 2; tw.push([x, y, zb + 84, th, 1]); hd.push([x - d[0] * 2, y - d[1] * 2, zb + 106, th, 1]); }
+    inst(new THREE.BoxGeometry(1.4, 22, 1.4).translate(0, 11, 0), lam({ color: 0x9aa1ad }), tw);
+    const lt = inst(new THREE.BoxGeometry(9, 5, 1.2).translate(0, 2.5, 0), new THREE.MeshBasicMaterial({ color: 0xfff7dc }), hd); lt.castShadow = false;
+  }
+  { // trees, a lot more than the desert: this is the green track
+    const list = []; let guard = 0; while (list.length < 260 && guard++ < 9000) { const i = Math.floor(rnd() * N), d = (rnd() < .5 ? -1 : 1) * (LIMW + 26 + rnd() * 260), x = X[i] + d * Math.sin(TH[i]), y = Y[i] - d * Math.cos(TH[i]); if (near(x, y)[0] < LIMW + 22 || !inBowl(x, y, 30)) continue; list.push([x, y, hz(x, y) - .3, rnd() * 6, .9 + rnd() * .7]); }
+    inst(new THREE.CylinderGeometry(.5, .8, 6, 5).translate(0, 3, 0), lam({ color: 0x5c4028, flatShading: true }), list);
+    inst(merge([new THREE.IcosahedronGeometry(3.8, 0).scale(1, .8, 1).translate(0, 8, 0), new THREE.IcosahedronGeometry(2.6, 0).translate(1.6, 10.4, .6)]), lam({ color: 0x3f7a35, flatShading: true }), list);
+  }
+  { // the big scoreboard in the infield, navy and yellow like the race videos, with the track name
+    const q = desSpot(T.s0, 0), bv = document.createElement("canvas"); bv.width = 1024; bv.height = 512; const bx = bv.getContext("2d");
+    bx.fillStyle = "#ffd21f"; bx.fillRect(0, 0, 1024, 512); bx.fillStyle = "#1f2a78"; bx.fillRect(14, 14, 996, 484); bx.textAlign = "center"; bx.textBaseline = "middle";
+    const words = WK_NAME.toUpperCase().split(" "), lines = []; let ln = ""; bx.font = "900 92px Anton, Impact, sans-serif"; for (const w of words) { const t = ln ? ln + " " + w : w; if (bx.measureText(t).width > 900 && ln) { lines.push(ln); ln = w; } else ln = t; } lines.push(ln);
+    bx.fillStyle = "#ffffff"; bx.font = "700 40px Anton, Impact, sans-serif"; bx.fillText("PIT CREW TRACK OF THE WEEK", 512, 70);
+    bx.fillStyle = "#ffea59"; bx.font = "900 92px Anton, Impact, sans-serif"; lines.slice(0, 3).forEach((l, i) => bx.fillText(l, 512, 260 + (i - (Math.min(lines.length, 3) - 1) / 2) * 104, 940));
+    const t = new THREE.CanvasTexture(bv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const g = new THREE.Group(), face = new THREE.Mesh(new THREE.PlaneGeometry(64, 32), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide })); face.position.y = 30; g.add(face);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(66, 34, 1.5), lam({ color: 0x15193a })); back.position.set(0, 30, -1); back.castShadow = true; g.add(back);
+    for (const sx of [-18, 18]) { const pl = new THREE.Mesh(new THREE.BoxGeometry(2.4, 14, 2.4), lam({ color: 0x2a2c31 })); pl.position.set(sx, 7, -1); pl.castShadow = true; g.add(pl); }
+    const dx = cx - q.x, dy = cy - q.y, dl = Math.hypot(dx, dy) || 1, bx0 = q.x + dx / dl * Math.min(dl * .6, 260), by0 = q.y + dy / dl * Math.min(dl * .6, 260);
+    g.position.copy(V(bx0, by0, hz(bx0, by0))); g.lookAt(V(q.x, q.y, hz(bx0, by0))); wkG.add(g);
+  }
+  { // start and finish: checkered line, a gantry and the track name
+    const q = desSpot(T.s0, 0), cv = document.createElement("canvas"); cv.width = 256; cv.height = 32; const cx = cv.getContext("2d");
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { cx.fillStyle = (i + j) % 2 ? "#111" : "#f4f4f4"; cx.fillRect(i * 16, j * 16, 16, 16); }
+    const line = new THREE.Mesh(new THREE.BoxGeometry(4, .12, T.W), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); line.position.copy(V(q.x, q.y, q.z + .2)); line.rotation.y = q.th; wkG.add(line);
+    const steel = lam({ color: 0x2a2c31 }), post = sd => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 17, 1.6), steel); m.castShadow = true; m.position.copy(V(q.x + sd * (T.W / 2 + 3) * Math.sin(q.th), q.y - sd * (T.W / 2 + 3) * Math.cos(q.th), q.z + 8.5)); wkG.add(m); };
+    post(1); post(-1);
+    const bv = document.createElement("canvas"); bv.width = 1024; bv.height = 96; const bx = bv.getContext("2d"); bx.fillStyle = "#1d2a6b"; bx.fillRect(0, 0, 1024, 96); bx.fillStyle = "#ffea59"; bx.font = "italic 900 52px Anton, Impact, sans-serif"; bx.textAlign = "center"; bx.textBaseline = "middle"; bx.fillText(WK_NAME.toUpperCase(), 512, 50, 990);
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(T.W + 9, 5.4), new THREE.MeshBasicMaterial({ map: (() => { const t = new THREE.CanvasTexture(bv); t.colorSpace = THREE.SRGBColorSpace; return t; })(), side: THREE.DoubleSide, toneMapped: false })); ban.position.copy(V(q.x, q.y, q.z + 15)); ban.rotation.y = q.th - Math.PI / 2; ban.castShadow = true; wkG.add(ban);
+  }
+}
+let DES = DESERT; const LNT = () => isLineTrk();      // LNT: a track made of a line of points
 const DES_LIM = DESERT.W / 2 - 2.2, TK = () => TRK === "oval" ? "" : TRK + ":";      // TK: desert best laps and ghosts are saved under their own names
 let desHint = 0, desG = null;
 function desNear(x, y, hint) {
@@ -2529,14 +2653,15 @@ function desBuild() {
 }
 const OVAL = { LEN: LEN, S0: S0, LIM: LIM };
 function setTrack(t) {
-  t = t === "desert" || t === "banked" || t === "kart" || t === "jumps" ? t : "oval"; if (t === TRK) return; TRK = t;
-  if (t === "desert" || t === "kart") { DES = t === "kart" ? KART : DESERT; if (t === "kart") kartBuild(); else desBuild(); LEN = DES.LEN; S0 = DES.s0; LIM = DES.W / 2 - 2.2; desHint = Math.round(DES.s0 / DES.ds); if (night) night = false; }
+  t = t === "desert" || t === "banked" || t === "kart" || t === "jumps" || t === "wk1" ? t : "oval"; if (t === TRK) return; TRK = t;
+  if (t === "desert" || t === "kart" || t === "wk1") { DES = t === "kart" ? KART : t === "wk1" ? WK1 : DESERT; if (t === "kart") kartBuild(); else if (t === "wk1") wkBuild(); else desBuild(); LEN = DES.LEN; S0 = DES.s0; LIM = DES.W / 2 - 2.2; desHint = Math.round(DES.s0 / DES.ds); if (night) night = false; }
   else { LEN = OVAL.LEN; S0 = OVAL.S0; LIM = OVAL.LIM; if (t === "banked") { bnkBuild(); if (night) night = false; } if (t === "jumps") { jmpBuild(); if (night) night = false; } }
   garOn = null; boardAt = 0; boardRows = null; if (me && myCar) { kind = "practice"; ghost = null; resetCar(); } paintMoney();
 }
 // what the desert can't do yet: it needs its own leaderboard on the server first (times stay on this phone until then)
 document.addEventListener("click", e => { if (TRK === "oval") return; const b = e.target.closest && e.target.closest("#bPrize"); if (!b) return; e.stopPropagation(); e.preventDefault();
   note("Racing real drivers comes to this track once it has some lap times. Try Practice lap or Race."); }, true);
+if (QS.get("trk") === "wk1") { const iv = setInterval(() => { if (me && myCar) { clearInterval(iv); setTrack("wk1"); garOn = null; } }, 300); }
 if (QS.has("debug") && (QS.get("trk") === "desert" || QS.get("trk") === "banked") && !FULL) { const iv = setInterval(() => { if (me && myCar) { clearInterval(iv); setTrack(QS.get("trk")); } }, 300); }
 
 // ---------- BANKED OVAL (Pit Crew track 2, DRAFT Nov 17): the same oval as math, with the two ends tilted up like a superspeedway.
