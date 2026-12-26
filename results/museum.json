@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 42,
+   "name": "thebeersy",
+   "track": "Gotham City Motor Speedway",
+   "date": "Dec 26, 2026",
+   "cars": 30161,
+   "img": "museum/day42.jpg"
+  },
+  {
    "day": 41,
    "name": "jotaporextenso",
    "track": "Bo Nix Is A Mid Quarterback Motor Speedway",
