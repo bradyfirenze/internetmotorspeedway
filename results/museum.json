@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 43,
+   "name": "luvpistris",
+   "track": "Big Chungus Motor Speedway",
+   "date": "Dec 18, 2026",
+   "cars": 30134,
+   "img": "museum/day43.jpg"
+  },
+  {
    "day": 42,
    "name": "thebeersy",
    "track": "Gotham City Motor Speedway",
