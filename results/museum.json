@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 45,
+   "name": "malachi.stayrelaxed",
+   "track": "Kingdom of West Britannia Speedway",
+   "date": "Dec 30, 2026",
+   "cars": 30107,
+   "img": "museum/day45.jpg"
+  },
+  {
    "day": 44,
    "name": "cheshire_kai",
    "track": "Shake and Bake Motor Speedway",
