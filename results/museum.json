@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 46,
+   "name": "nova.iorquinho",
+   "track": "Lance Stroll Motor Speedway",
+   "date": "Dec 31, 2026",
+   "cars": 30069,
+   "img": "museum/day46.jpg"
+  },
+  {
    "day": 45,
    "name": "malachi.stayrelaxed",
    "track": "Kingdom of West Britannia Speedway",
