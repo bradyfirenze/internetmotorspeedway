@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 47,
+   "name": "ebressette",
+   "track": "Happy New Year Motor Speedway",
+   "date": "Jan 1, 2027",
+   "cars": 30074,
+   "img": "museum/day47.jpg"
+  },
+  {
    "day": 46,
    "name": "nova.iorquinho",
    "track": "Lance Stroll Motor Speedway",
