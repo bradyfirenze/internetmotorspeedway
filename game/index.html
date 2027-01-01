@@ -1754,7 +1754,7 @@ function dressGarage(c) {      // your colors and number on the back wall
 let garOn = null, trackScene = null;
 function garageLook(on) {      // garage lighting in the menus, the real sky on the track
   if (cine) on = false;      // the reveal clip plays out on the track
-  if (on === garOn) return; garOn = on; garage.visible = on; if (trackScene) trackScene.visible = !on && TRK === "oval"; if (desG) desG.visible = !on && TRK === "desert"; if (bnkG) bnkG.visible = !on && TRK === "banked"; if (jmpG) jmpG.visible = !on && TRK === "jumps"; if (kG) kG.visible = !on && TRK === "kart"; if (wkG) wkG.visible = !on && TRK === "wk1"; scene.fog.near = !on && TRK === "desert" ? 420 : 900; scene.fog.far = !on && TRK === "desert" ? 2500 : 3200;
+  if (on === garOn) return; garOn = on; garage.visible = on; if (trackScene) trackScene.visible = !on && TRK === "oval"; if (desG) desG.visible = !on && TRK === "desert"; if (bnkG) bnkG.visible = !on && TRK === "banked"; if (jmpG) jmpG.visible = !on && TRK === "jumps"; if (kG) kG.visible = !on && TRK === "kart"; for (const k in WKG) WKG[k].visible = !on && TRK === k; scene.fog.near = !on && TRK === "desert" ? 420 : 900; scene.fog.far = !on && TRK === "desert" ? 2500 : 3200;
   const k = on ? [0x0b0c10, 1.7, 1.3] : SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; skyPaint(k[0]); hemi.intensity = k[1]; sun.intensity = k[2];
 }
 // the three big bars across the top: where each upgrade stands, and a tap takes you to the pit lane
@@ -2260,13 +2260,13 @@ const lift = new THREE.Group(); { const ym = new THREE.MeshStandardMaterial({ co
 lift.visible = false; scene.add(lift);
 
 // ---------- tracks: the member track of the week
-const SKY = { day: [0x86b9ea, 1.6, 1.9], night: [0x060a16, .5, .35], desert: [0xdcc7a2, 1.75, 2.0], banked: [0x4a4a86, 1.25, 1.15], jumps: [0x8fc4f0, 1.7, 1.9], kart: [0x9fd0f0, 1.75, 1.9], wk1: [0xf2b06a, 1.5, 2.1] };
+const SKY = { day: [0x86b9ea, 1.6, 1.9], night: [0x060a16, .5, .35], desert: [0xdcc7a2, 1.75, 2.0], banked: [0x4a4a86, 1.25, 1.15], jumps: [0x8fc4f0, 1.7, 1.9], kart: [0x9fd0f0, 1.75, 1.9] };
 function setNight(on) { night = !!on; const k = SKY[TRK !== "oval" ? TRK : night ? "night" : "day"]; garOn = null; paintMoney(); }
 // track picker (Brady, Nov 18): one track at a time with a real picture of it. Swipe or tap the arrows to see the next one.
 function trackCards() { const lock = member() ? "" : " 🔒", L = [      // Brady, Nov 21: the Speedway Oval and Banked Oval are free for every follower. The Desert Track and Night Oval are the Pit Crew tracks
     ["day", "oval", "Speedway Oval", "The real track. Free for every follower.", !night && TRK === "oval", ""],
     ["night", "night", "Night Oval", "The oval under the lights. Free for every follower.", night, ""]];      // Brady, Nov 26: the Night Oval is open to everyone
-  L.push(["wk1", "wk1", WK_NAME, "NEW THIS WEEK. Pit Crew stadium road course: esses, a hairpin and a full bowl of stands, like the daily race.", TRK === "wk1", lock]);
+  WEEKLY.slice().reverse().forEach((w, i) => L.push([w.id, w.id, w.name, (i ? "Pit Crew track. " : "NEW THIS WEEK. Pit Crew track. ") + w.blurb, TRK === w.id, lock]));
   if (desertOn()) L.push(["desert", "desert", DES_NAME, "Pit Crew track. Dirt, hills and sharp turns.", TRK === "desert", lock]);
   if (bankedOn()) L.push(["banked", "banked", BNK_NAME, (FULL && !DESERT_LIVE ? "TEST. " : "") + "Steep banked turns you can take almost flat out.", TRK === "banked", ""]);
   if (jumpsOn()) L.push(["jumps", "jumps", JMP_NAME, "DRAFT. A launch ramp on each straight. Hit it fast and fly.", TRK === "jumps", ""]);
@@ -2282,9 +2282,9 @@ $("tList").onscroll = trackDots;
 $("tPrev").onclick = () => { const el = $("tList"); el.scrollTo({ left: (trackDots() - 1) * el.clientWidth, behavior: "smooth" }); };
 $("tNext").onclick = () => { const el = $("tList"); el.scrollTo({ left: (trackDots() + 1) * el.clientWidth, behavior: "smooth" }); };
 $("tList").onclick = e => { const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.t === "wk1" && !member()) return crewAsk("Race " + WK_NAME + "?", "This week's new Pit Crew track. A new one drops every week. " + MONEY.crew.price + ".", true, "tracks/wk1.jpg");
+  if (isWk(b.dataset.t) && !member()) { const w = wkOf(b.dataset.t); return crewAsk("Race " + w.name + "?", (w === WEEKLY[WEEKLY.length - 1] ? "This week's new Pit Crew track." : "A Pit Crew track.") + " A new one drops every week. " + MONEY.crew.price + ".", true, "tracks/" + w.id + ".jpg"); }
   if (b.dataset.t === "desert" && !member()) return crewAsk("Race the " + DES_NAME + "?", "The dirt track is a Pit Crew track: hills, dips and sharp turns. " + MONEY.crew.price + ".", true, "desert_wide.jpg");
-  setTrack(b.dataset.t === "desert" || b.dataset.t === "banked" || b.dataset.t === "jumps" || b.dataset.t === "wk1" ? b.dataset.t : "oval"); setNight(b.dataset.t === "night");
+  setTrack(b.dataset.t === "desert" || b.dataset.t === "banked" || b.dataset.t === "jumps" || isWk(b.dataset.t) ? b.dataset.t : "oval"); setNight(b.dataset.t === "night");
   if (pickFor === "ghosts" && TRK !== "oval") return note("Racing real drivers comes to this track once it has some lap times. Pick the Speedway Oval or the Night Oval.");
   if (pickFor) { const m = pickFor; pickFor = null; return m === "board" ? openBoard() : m === "ghosts" ? startGhosts("drivers") : startRun(m); }
   openTracks(); };
@@ -2481,12 +2481,28 @@ const KART = mkLine([[-120, -90], [0, -90], [120, -90], [172, -50], [152, 12], [
 
 // ---------- PIT CREW WEEKLY TRACK 1: Pit Crew Bowl (Dec 25 2026, name picked by Brady).
 // A road course on the line system inside a full stadium bowl like the daily race videos: three decks of packed stands, light towers, a roof ring and a big scoreboard.
-function isLineTrk() { return TRK === "desert" || TRK === "kart" || TRK === "wk1"; }
-var wkG = null; const WK_NAME = "Pit Crew Bowl";   // Brady picked Dec 25
-const WK1 = mkLine([[-460, -380], [0, -380], [380, -380], [560, -300], [580, -140], [440, -90], [330, 10], [420, 120], [560, 200], [540, 380], [380, 430], [240, 330], [120, 380], [-20, 470], [-200, 430], [-260, 280], [-140, 180], [-260, 60], [-480, 120], [-600, 0], [-580, -220]].map(p => [p[0] * .78, p[1] * .78]), { sm: 12, hill: .35, W: 46, start: (x, y) => y < -220 ? Math.abs(x) : 1e9 });
-function wkBuild() {
-  if (wkG) return; wkG = new THREE.Group(); scene.add(wkG);
-  const T = WK1, { N, X, Y, Z, TH } = T, LIMW = T.W / 2 - 2.2; let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function isLineTrk() { return TRK === "desert" || TRK === "kart" || isWk(TRK); }
+// WEEKLY_START
+var WEEKLY = [      // Pit Crew weekly tracks, oldest first. A new week = one new entry here, then: python3 tools/weekly/build_weekly.py --live
+  { id: "wk1", name: "Pit Crew Bowl", seed: 11, sc: .78, hill: .35, sky: [0xf2b06a, 1.5, 2.1],
+    pts: [[-460, -380], [0, -380], [380, -380], [560, -300], [580, -140], [440, -90], [330, 10], [420, 120], [560, 200], [540, 380], [380, 430], [240, 330], [120, 380], [-20, 470], [-200, 430], [-260, 280], [-140, 180], [-260, 60], [-480, 120], [-600, 0], [-580, -220]],
+    start: (x, y) => y < -220 ? Math.abs(x) : 1e9,
+    blurb: "Stadium road course: esses, a hairpin and a full bowl of stands, like the daily race.",
+    g0: 0x4f8a35, g1: 0x77a843, seat: "#24479b", seat2: "#1a3678", ban: "#1d2a6b", banTxt: "#ffea59" },
+  { id: "wk2", name: "Kingdom of West Britannia Speedway", seed: 23, sc: .78, hill: .5, sky: [0x8fa6d6, 1.45, 1.9], castle: true, pine: true,
+    pts: [[-520, 380], [0, 400], [480, 380], [600, 250], [560, 80], [400, 40], [300, -80], [420, -220], [560, -320], [440, -460], [180, -420], [40, -300], [-100, -420], [-320, -460], [-500, -360], [-460, -200], [-300, -120], [-420, 0], [-600, 60], [-640, 240]],
+    start: (x, y) => y > 250 ? Math.abs(x) : 1e9,
+    blurb: "A castle in the infield, a royal straight, a chicane and two hairpins. Named after the Day 45 race.",
+    g0: 0x3f7a3a, g1: 0x6a9a45, seat: "#7a1c24", seat2: "#5a1219", ban: "#5a1219", banTxt: "#f2c230" }
+];
+// WEEKLY_END
+var WKT = {}, WKG = {}, wkG = null, WK_NAME = "";
+WEEKLY.forEach(w => { WKT[w.id] = mkLine(w.pts.map(p => [p[0] * w.sc, p[1] * w.sc]), { sm: 12, hill: w.hill, W: 46, start: w.start }); SKY[w.id] = w.sky; });
+function wkOf(id) { return (WEEKLY || []).find(w => w.id === id); }
+function isWk(t) { return !!wkOf(t); }
+function wkBuild(id) {
+  const W = wkOf(id); WK_NAME = W.name; if (WKG[id]) return; wkG = WKG[id] = new THREE.Group(); scene.add(wkG);
+  const T = WKT[id], { N, X, Y, Z, TH } = T, LIMW = T.W / 2 - 2.2; let seed = W.seed; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const near = (x, y) => { let bd = 1e18, bi = 0; for (let i = 0; i < N; i += 3) { const d = (x - X[i]) * (x - X[i]) + (y - Y[i]) * (y - Y[i]); if (d < bd) { bd = d; bi = i; } } return [Math.sqrt(bd), Z[bi]]; };
   const roll = (x, y) => 4 + 9 * Math.sin(x * .004 + 2) * Math.cos(y * .0047) + 3 * Math.sin(x * .013 - y * .009);
   const hz = (x, y) => { const [dist, zt] = near(x, y), t = clamp((dist - (LIMW + 40)) / 160, 0, 1), w = t * t * (3 - 2 * t); return (zt - .5) * (1 - w) + (roll(x, y) + zt * .3) * w; };
@@ -2494,7 +2510,7 @@ function wkBuild() {
   const mesh = (pos, cols, idx) => { const ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); ge.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3)); ge.setIndex(idx); ge.computeVertexNormals(); const m = new THREE.Mesh(ge, lam({ vertexColors: true, side: THREE.DoubleSide })); m.receiveShadow = true; wkG.add(m); return m; };
   { // grass: mowed stripes near the track, rougher further out
     const x0 = -1300, x1 = 1300, y0 = -1200, y1 = 1200, st = 24, nx = Math.round((x1 - x0) / st), ny = Math.round((y1 - y0) / st), pos = [], cols = [], idx = [];
-    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * st, y = y0 + j * st, v = V(x, y, hz(x, y)); pos.push(v.x, v.y, v.z); const str = (Math.floor((x + y) / 48) & 1) ? .08 : 0, t = .45 + .35 * Math.sin(x * .011) * Math.cos(y * .009) + (rnd() - .5) * .2; col.setHex(0x4f8a35).lerp(new THREE.Color(0x77a843), clamp(t + str, 0, 1)); cols.push(col.r, col.g, col.b); }
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * st, y = y0 + j * st, v = V(x, y, hz(x, y)); pos.push(v.x, v.y, v.z); const str = (Math.floor((x + y) / 48) & 1) ? .08 : 0, t = .45 + .35 * Math.sin(x * .011) * Math.cos(y * .009) + (rnd() - .5) * .2; col.setHex(W.g0).lerp(new THREE.Color(W.g1), clamp(t + str, 0, 1)); cols.push(col.r, col.g, col.b); }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
     mesh(pos, cols, idx);
   }
@@ -2521,7 +2537,7 @@ function wkBuild() {
   const zb = Math.min(...Array.from(Z)) - .6;
   const tex = (w, h, draw, rx) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
   const FAN = ["#d8262b", "#2d6fd8", "#f2c230", "#2fae5a", "#f4f4f4", "#9b4fd1", "#ff8a2a", "#222", "#e86aa8", "#7fd0ff", "#c9a27a", "#6b4a2b"];
-  const crowd = tex(512, 256, x => { x.fillStyle = "#24479b"; x.fillRect(0, 0, 512, 256); for (let r = 0; r < 16; r++) { x.fillStyle = "#1a3678"; x.fillRect(0, r * 16 + 13, 512, 3); for (let c = 0; c < 64; c++) { if (rnd() < .1) continue; const px = c * 8 + 1, py = r * 16 + 1; x.fillStyle = FAN[Math.floor(rnd() * FAN.length)]; x.fillRect(px, py + 5, 6, 8); x.fillStyle = rnd() < .5 ? "#f1c9a5" : rnd() < .5 ? "#a8754f" : "#6b4630"; x.fillRect(px + 1, py + 1, 4, 4); } } });
+  const crowd = tex(512, 256, x => { x.fillStyle = W.seat; x.fillRect(0, 0, 512, 256); for (let r = 0; r < 16; r++) { x.fillStyle = W.seat2; x.fillRect(0, r * 16 + 13, 512, 3); for (let c = 0; c < 64; c++) { if (rnd() < .1) continue; const px = c * 8 + 1, py = r * 16 + 1; x.fillStyle = FAN[Math.floor(rnd() * FAN.length)]; x.fillRect(px, py + 5, 6, 8); x.fillStyle = rnd() < .5 ? "#f1c9a5" : rnd() < .5 ? "#a8754f" : "#6b4630"; x.fillRect(px + 1, py + 1, 4, 4); } } });
   const facade = tex(256, 64, x => { x.fillStyle = "#2c3547"; x.fillRect(0, 0, 256, 64); x.fillStyle = "#f2f2f2"; x.fillRect(0, 58, 256, 6); for (let i = 0; i < 16; i++) { x.fillStyle = rnd() < .7 ? "#8fb7d9" : "#cfe3f2"; x.fillRect(i * 16 + 2, 14, 12, 30); } });
   const wallT = tex(64, 64, x => { x.fillStyle = "#f2f2f2"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#d8262b"; x.fillRect(0, 24, 64, 12); x.fillStyle = "#1d2a6b"; x.fillRect(0, 56, 64, 8); });
   const ribbon = (o0, h0, o1, h1, mat, ur, vr) => { const pos = [], uv = [], idx = []; for (let k = 0; k <= BN; k++) { const p = BP[k % BN], d = BD[k % BN], a = V(p[0] + d[0] * o0, p[1] + d[1] * o0, zb + h0), b = V(p[0] + d[0] * o1, p[1] + d[1] * o1, zb + h1), u = SL[k] / ur; pos.push(a.x, a.y, a.z, b.x, b.y, b.z); uv.push(u, 0, u, vr); if (k < BN) { const i = k * 2; idx.push(i, i + 2, i + 1, i + 1, i + 2, i + 3); } }
@@ -2548,7 +2564,23 @@ function wkBuild() {
   { // trees, a lot more than the desert: this is the green track
     const list = []; let guard = 0; while (list.length < 260 && guard++ < 9000) { const i = Math.floor(rnd() * N), d = (rnd() < .5 ? -1 : 1) * (LIMW + 26 + rnd() * 260), x = X[i] + d * Math.sin(TH[i]), y = Y[i] - d * Math.cos(TH[i]); if (near(x, y)[0] < LIMW + 22 || !inBowl(x, y, 30)) continue; list.push([x, y, hz(x, y) - .3, rnd() * 6, .9 + rnd() * .7]); }
     inst(new THREE.CylinderGeometry(.5, .8, 6, 5).translate(0, 3, 0), lam({ color: 0x5c4028, flatShading: true }), list);
-    inst(merge([new THREE.IcosahedronGeometry(3.8, 0).scale(1, .8, 1).translate(0, 8, 0), new THREE.IcosahedronGeometry(2.6, 0).translate(1.6, 10.4, .6)]), lam({ color: 0x3f7a35, flatShading: true }), list);
+    if (W.pine) inst(merge([new THREE.ConeGeometry(4.2, 7, 7).translate(0, 7, 0), new THREE.ConeGeometry(3.2, 6, 7).translate(0, 10.5, 0), new THREE.ConeGeometry(2, 4.5, 7).translate(0, 13.8, 0)]), lam({ color: 0x2f5e34, flatShading: true }), list);
+    else inst(merge([new THREE.IcosahedronGeometry(3.8, 0).scale(1, .8, 1).translate(0, 8, 0), new THREE.IcosahedronGeometry(2.6, 0).translate(1.6, 10.4, .6)]), lam({ color: 0x3f7a35, flatShading: true }), list);
+  }
+  if (W.castle) { // a castle in the infield: curtain wall with battlements, four round towers with pointed roofs, a keep and flags
+    const g = new THREE.Group(), stone = lam({ color: 0xb9b2a3, flatShading: true }), dark = lam({ color: 0x8d8576, flatShading: true }), z0 = hz(cx, cy);
+    const box = (w, h, d, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m || stone); b.position.set(x, y + h / 2, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
+    const S = 40;
+    for (const s of [-1, 1]) { box(2 * S, 12, 3, 0, 0, s * S); box(3, 12, 2 * S, s * S, 0, 0); for (let i = -S + 2; i <= S - 2; i += 4) { box(2, 2.4, 3.2, i, 12, s * S); box(3.2, 2.4, 2, s * S, 12, i); } }
+    box(10, 9, 3.4, 0, 0, -S - .2, dark);                                   // the gate
+    const roofs = [0xb0242d, 0x2a4fa8, 0xb0242d, 0x2a4fa8];
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], i) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(7, 7.6, 24, 12), stone); t.position.set(a * S, 12, b * S); t.castShadow = t.receiveShadow = true; g.add(t);
+      const r = new THREE.Mesh(new THREE.ConeGeometry(8.6, 12, 12), lam({ color: roofs[i] })); r.position.set(a * S, 30, b * S); r.castShadow = true; g.add(r);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, 7, 4), dark); pole.position.set(a * S, 39, b * S); g.add(pole);
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(5, 3), new THREE.MeshLambertMaterial({ color: i % 2 ? 0xf2c230 : 0xb0242d, side: THREE.DoubleSide })); f.position.set(a * S + 2.5, 41, b * S); g.add(f); });
+    box(26, 34, 26, 0, 0, 0); for (let i = -11; i <= 11; i += 4) { box(2, 2.6, 2, i, 34, -12); box(2, 2.6, 2, i, 34, 12); box(2, 2.6, 2, -12, 34, i); box(2, 2.6, 2, 12, 34, i); }
+    const kr = new THREE.Mesh(new THREE.ConeGeometry(10, 16, 4), lam({ color: 0xb0242d })); kr.position.set(0, 42, 0); kr.rotation.y = Math.PI / 4; kr.castShadow = true; g.add(kr);
+    const q = desSpot(T.s0, 0); g.position.copy(V(cx, cy, z0 - .5)); g.lookAt(V(q.x, q.y, z0 - .5)); wkG.add(g);
   }
   { // the big scoreboard in the infield, navy and yellow like the race videos, with the track name
     const q = desSpot(T.s0, 0), bv = document.createElement("canvas"); bv.width = 1024; bv.height = 512; const bx = bv.getContext("2d");
@@ -2569,7 +2601,7 @@ function wkBuild() {
     const line = new THREE.Mesh(new THREE.BoxGeometry(4, .12, T.W), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); line.position.copy(V(q.x, q.y, q.z + .2)); line.rotation.y = q.th; wkG.add(line);
     const steel = lam({ color: 0x2a2c31 }), post = sd => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.6, 17, 1.6), steel); m.castShadow = true; m.position.copy(V(q.x + sd * (T.W / 2 + 3) * Math.sin(q.th), q.y - sd * (T.W / 2 + 3) * Math.cos(q.th), q.z + 8.5)); wkG.add(m); };
     post(1); post(-1);
-    const bv = document.createElement("canvas"); bv.width = 1024; bv.height = 96; const bx = bv.getContext("2d"); bx.fillStyle = "#1d2a6b"; bx.fillRect(0, 0, 1024, 96); bx.fillStyle = "#ffea59"; bx.font = "italic 900 52px Anton, Impact, sans-serif"; bx.textAlign = "center"; bx.textBaseline = "middle"; bx.fillText(WK_NAME.toUpperCase(), 512, 50, 990);
+    const bv = document.createElement("canvas"); bv.width = 1024; bv.height = 96; const bx = bv.getContext("2d"); bx.fillStyle = W.ban; bx.fillRect(0, 0, 1024, 96); bx.fillStyle = W.banTxt; bx.font = "italic 900 52px Anton, Impact, sans-serif"; bx.textAlign = "center"; bx.textBaseline = "middle"; bx.fillText(WK_NAME.toUpperCase(), 512, 50, 990);
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(T.W + 9, 5.4), new THREE.MeshBasicMaterial({ map: (() => { const t = new THREE.CanvasTexture(bv); t.colorSpace = THREE.SRGBColorSpace; return t; })(), side: THREE.DoubleSide, toneMapped: false })); ban.position.copy(V(q.x, q.y, q.z + 15)); ban.rotation.y = q.th - Math.PI / 2; ban.castShadow = true; wkG.add(ban);
   }
 }
@@ -2653,15 +2685,15 @@ function desBuild() {
 }
 const OVAL = { LEN: LEN, S0: S0, LIM: LIM };
 function setTrack(t) {
-  t = t === "desert" || t === "banked" || t === "kart" || t === "jumps" || t === "wk1" ? t : "oval"; if (t === TRK) return; TRK = t;
-  if (t === "desert" || t === "kart" || t === "wk1") { DES = t === "kart" ? KART : t === "wk1" ? WK1 : DESERT; if (t === "kart") kartBuild(); else if (t === "wk1") wkBuild(); else desBuild(); LEN = DES.LEN; S0 = DES.s0; LIM = DES.W / 2 - 2.2; desHint = Math.round(DES.s0 / DES.ds); if (night) night = false; }
+  t = t === "desert" || t === "banked" || t === "kart" || t === "jumps" || isWk(t) ? t : "oval"; if (t === TRK) return; TRK = t;
+  if (t === "desert" || t === "kart" || isWk(t)) { DES = t === "kart" ? KART : isWk(t) ? WKT[t] : DESERT; if (t === "kart") kartBuild(); else if (isWk(t)) wkBuild(t); else desBuild(); LEN = DES.LEN; S0 = DES.s0; LIM = DES.W / 2 - 2.2; desHint = Math.round(DES.s0 / DES.ds); if (night) night = false; }
   else { LEN = OVAL.LEN; S0 = OVAL.S0; LIM = OVAL.LIM; if (t === "banked") { bnkBuild(); if (night) night = false; } if (t === "jumps") { jmpBuild(); if (night) night = false; } }
   garOn = null; boardAt = 0; boardRows = null; if (me && myCar) { kind = "practice"; ghost = null; resetCar(); } paintMoney();
 }
 // what the desert can't do yet: it needs its own leaderboard on the server first (times stay on this phone until then)
 document.addEventListener("click", e => { if (TRK === "oval") return; const b = e.target.closest && e.target.closest("#bPrize"); if (!b) return; e.stopPropagation(); e.preventDefault();
   note("Racing real drivers comes to this track once it has some lap times. Try Practice lap or Race."); }, true);
-if (QS.get("trk") === "wk1") { const iv = setInterval(() => { if (me && myCar) { clearInterval(iv); setTrack("wk1"); garOn = null; } }, 300); }
+if (isWk(QS.get("trk"))) { const iv = setInterval(() => { if (me && myCar) { clearInterval(iv); setTrack(QS.get("trk")); garOn = null; } }, 300); }
 if (QS.has("debug") && (QS.get("trk") === "desert" || QS.get("trk") === "banked") && !FULL) { const iv = setInterval(() => { if (me && myCar) { clearInterval(iv); setTrack(QS.get("trk")); } }, 300); }
 
 // ---------- BANKED OVAL (Pit Crew track 2, DRAFT Nov 17): the same oval as math, with the two ends tilted up like a superspeedway.
