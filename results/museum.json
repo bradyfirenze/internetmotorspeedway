@@ -1,6 +1,14 @@
 {
  "winners": [
   {
+   "day": 48,
+   "name": "dom5676577",
+   "track": "Too Hungover to Race Motor Speedway",
+   "date": "Jan 2, 2027",
+   "cars": 30051,
+   "img": "museum/day48.jpg"
+  },
+  {
    "day": 47,
    "name": "ebressette",
    "track": "Happy New Year Motor Speedway",
